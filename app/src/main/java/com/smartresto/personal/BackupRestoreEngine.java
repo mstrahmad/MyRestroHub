@@ -4,13 +4,14 @@ import android.content.Context;
 import android.net.Uri;
 import android.util.Log;
 
+import com.smartresto.personal.database.JsonToRoomMigrator;
+import com.smartresto.personal.database.SmartRestoDatabase;
+
 import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
@@ -27,6 +28,8 @@ import java.util.zip.ZipOutputStream;
 public class BackupRestoreEngine {
 
     private static final String TAG = "BackupRestoreEngine";
+    private static final long MAX_ZIP_ENTRY_SIZE = 10 * 1024 * 1024; // 10 MB per entry
+    private static final long MAX_TOTAL_UNCOMPRESSED_SIZE = 50 * 1024 * 1024; // 50 MB total
 
     public static final String[] REPOSITORY_FILES = new String[]{
             "order_store.json",
@@ -111,6 +114,7 @@ public class BackupRestoreEngine {
     public static boolean restoreBackupFromUri(Context context, Uri sourceUri) throws Exception {
         Map<String, byte[]> backupFiles = new HashMap<>();
         String manifestJson = null;
+        long totalUncompressedSize = 0;
 
         // Step 1: Read ZIP contents safely
         try (InputStream is = context.getContentResolver().openInputStream(sourceUri);
@@ -128,7 +132,18 @@ public class BackupRestoreEngine {
                 ByteArrayOutputStream baos = new ByteArrayOutputStream();
                 byte[] buffer = new byte[2048];
                 int count;
+                long entryBytesRead = 0;
+
                 while ((count = zis.read(buffer)) != -1) {
+                    entryBytesRead += count;
+                    totalUncompressedSize += count;
+
+                    if (entryBytesRead > MAX_ZIP_ENTRY_SIZE) {
+                        throw new IllegalArgumentException("ZIP entry exceeds maximum allowed size: " + entryName);
+                    }
+                    if (totalUncompressedSize > MAX_TOTAL_UNCOMPRESSED_SIZE) {
+                        throw new IllegalArgumentException("ZIP archive total uncompressed size limit exceeded.");
+                    }
                     baos.write(buffer, 0, count);
                 }
                 byte[] bytes = baos.toByteArray();
@@ -137,6 +152,9 @@ public class BackupRestoreEngine {
                     manifestJson = new String(bytes, StandardCharsets.UTF_8);
                 } else if (entryName.startsWith("data/")) {
                     String fileName = entryName.substring("data/".length());
+                    if (backupFiles.containsKey(fileName)) {
+                        throw new IllegalArgumentException("Duplicate ZIP entry found: " + fileName);
+                    }
                     backupFiles.put(fileName, bytes);
                 }
                 zis.closeEntry();
@@ -148,6 +166,11 @@ public class BackupRestoreEngine {
         }
 
         JSONObject manifest = new JSONObject(manifestJson);
+        int backupVer = manifest.optInt("backupVersion", 0);
+        if (backupVer != 1) {
+            throw new IllegalArgumentException("Unsupported backup version: " + backupVer);
+        }
+
         String appId = manifest.optString("applicationId", "");
         if (!context.getPackageName().equalsIgnoreCase(appId)) {
             throw new IllegalArgumentException("Backup belongs to another app: " + appId);
@@ -159,12 +182,26 @@ public class BackupRestoreEngine {
                 JSONObject fileObj = filesArray.getJSONObject(i);
                 String fileName = fileObj.optString("fileName");
                 String expectedHash = fileObj.optString("sha256");
+                long declaredSize = fileObj.optLong("fileSize", -1);
 
                 byte[] data = backupFiles.get(fileName);
-                if (data != null && !expectedHash.isEmpty()) {
-                    String actualHash = calculateSHA256(data);
-                    if (!expectedHash.equalsIgnoreCase(actualHash)) {
-                        throw new IllegalArgumentException("Checksum mismatch for " + fileName);
+                if (data != null) {
+                    if (declaredSize >= 0 && data.length != declaredSize) {
+                        throw new IllegalArgumentException("File size mismatch for " + fileName + ": expected " + declaredSize + ", actual " + data.length);
+                    }
+
+                    if (!expectedHash.isEmpty()) {
+                        String actualHash = calculateSHA256(data);
+                        if (!expectedHash.equalsIgnoreCase(actualHash)) {
+                            throw new IllegalArgumentException("Checksum mismatch for " + fileName);
+                        }
+                    }
+
+                    // Validate JSON formatting
+                    try {
+                        new JSONObject(new String(data, StandardCharsets.UTF_8));
+                    } catch (Exception jsonEx) {
+                        throw new IllegalArgumentException("Malformed JSON content in " + fileName, jsonEx);
                     }
                 }
             }
@@ -196,13 +233,17 @@ public class BackupRestoreEngine {
                 }
             }
 
-            // Reset Room Migration flag so Room DB re-populates from restored backup
+            // Clear existing Room DB tables transactionally
+            SmartRestoDatabase db = SmartRestoDatabase.getInstance(context);
+            db.clearAllTables();
+
+            // Reset Room Migration flag so Room DB re-populates transactionally from restored backup
             context.getSharedPreferences("smartresto_migration_prefs", Context.MODE_PRIVATE)
                     .edit()
                     .putBoolean("room_migration_v1_done", false)
                     .apply();
 
-            com.smartresto.personal.database.JsonToRoomMigrator.migrateIfNecessary(context);
+            JsonToRoomMigrator.migrateIfNecessary(context);
 
             return true;
         } catch (Exception e) {
@@ -212,6 +253,19 @@ public class BackupRestoreEngine {
                 File targetFile = new File(context.getFilesDir(), entry.getKey());
                 AtomicFileUtil.writeString(targetFile, entry.getValue());
             }
+
+            try {
+                SmartRestoDatabase db = SmartRestoDatabase.getInstance(context);
+                db.clearAllTables();
+                context.getSharedPreferences("smartresto_migration_prefs", Context.MODE_PRIVATE)
+                        .edit()
+                        .putBoolean("room_migration_v1_done", false)
+                        .apply();
+                JsonToRoomMigrator.migrateIfNecessary(context);
+            } catch (Exception rollbackEx) {
+                Log.e(TAG, "Secondary rollback exception", rollbackEx);
+            }
+
             throw e;
         }
     }

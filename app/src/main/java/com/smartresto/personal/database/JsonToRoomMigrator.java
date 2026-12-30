@@ -513,6 +513,7 @@ public class JsonToRoomMigrator {
 
         } catch (Exception e) {
             Log.e(TAG, "Error executing transactional JSON to Room migration. All changes rolled back.", e);
+            throw new RuntimeException("JsonToRoomMigrator failed", e);
         }
     }
 }
