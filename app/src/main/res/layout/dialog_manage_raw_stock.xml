@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="#ffffff"
+    android:orientation="vertical"
+    android:padding="20.0dp">
+
+    <TextView
+        android:id="@+id/tvDialogStockTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="4.0dp"
+        android:gravity="center"
+        android:text="Stock Adjustment"
+        android:textColor="#1565c0"
+        android:textSize="20.0sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/tvDialogStockSubtitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="16.0dp"
+        android:gravity="center"
+        android:text="Adjust raw material quantity"
+        android:textColor="#64748b"
+        android:textSize="13.0sp" />
+
+    <com.google.android.material.textfield.TextInputLayout
+        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Quantity Change (+ or -)">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/etStockChangeQty"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="numberSigned|numberDecimal" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <com.google.android.material.textfield.TextInputLayout
+        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10.0dp"
+        android:hint="Remark / Reason (Optional)">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/etStockRemark"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="textCapSentences" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <Button
+        android:id="@+id/btnSaveStockAdjustment"
+        android:layout_width="match_parent"
+        android:layout_height="52.0dp"
+        android:layout_marginTop="20.0dp"
+        android:text="Update Stock"
+        android:textColor="#ffffff"
+        android:textSize="16.0sp"
+        android:textStyle="bold"
+        app:backgroundTint="#1565c0"
+        app:cornerRadius="10.0dp" />
+</LinearLayout>

@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#f5f7fa">
+
+    <LinearLayout
+        android:id="@+id/llToolbarRoom"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="#1565c0"
+        android:elevation="6.0dp"
+        android:orientation="vertical"
+        android:paddingTop="30.0dp"
+        android:paddingBottom="15.0dp">
+
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingHorizontal="16.0dp">
+
+            <ImageButton
+                android:id="@+id/btnBackRoom"
+                android:layout_width="40.0dp"
+                android:layout_height="40.0dp"
+                android:layout_centerVertical="true"
+                android:background="?selectableItemBackgroundBorderless"
+                android:contentDescription="Back"
+                android:src="@android:drawable/ic_menu_revert"
+                app:tint="#ffffff" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_centerVertical="true"
+                android:layout_marginStart="16.0dp"
+                android:layout_toEndOf="@id/btnBackRoom"
+                android:text="Room &amp; Table Management"
+                android:textColor="#ffffff"
+                android:textSize="20.0sp"
+                android:textStyle="bold" />
+
+            <ImageButton
+                android:id="@+id/btnRoomMenu"
+                android:layout_width="55.0dp"
+                android:layout_height="55.0dp"
+                android:layout_alignParentEnd="true"
+                android:layout_centerVertical="true"
+                android:background="?selectableItemBackgroundBorderless"
+                android:contentDescription="Menu"
+                android:padding="12.0dp"
+                android:scaleType="centerInside"
+                android:src="@android:drawable/ic_menu_more"
+                app:tint="#ffffff" />
+        </RelativeLayout>
+
+        <HorizontalScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="15.0dp"
+            android:clipToPadding="false"
+            android:paddingHorizontal="16.0dp"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:id="@+id/layoutFloorChips"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:paddingBottom="5.0dp" />
+        </HorizontalScrollView>
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/llLegend"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_below="@id/llToolbarRoom"
+        android:background="#ffffff"
+        android:gravity="center"
+        android:orientation="horizontal"
+        android:padding="12.0dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="15.0dp"
+            android:text="🟢 Available"
+            android:textColor="#388e3c"
+            android:textSize="12.0sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="15.0dp"
+            android:text="🟡 Reserved"
+            android:textColor="#f59e0b"
+            android:textSize="12.0sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="15.0dp"
+            android:text="🔴 Occupied"
+            android:textColor="#d32f2f"
+            android:textSize="12.0sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="🔵 Cleaning"
+            android:textColor="#1976d2"
+            android:textSize="12.0sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvRooms"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_below="@id/llLegend"
+        android:clipToPadding="false"
+        android:padding="8.0dp"
+        android:paddingBottom="80.0dp" />
+
+    <TextView
+        android:id="@+id/tvNoRooms"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_centerInParent="true"
+        android:text="No rooms found!\nTap '+' below to add a new room."
+        android:textAlignment="center"
+        android:textColor="#9e9e9e"
+        android:visibility="gone" />
+
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/btnAddRoom"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignParentEnd="true"
+        android:layout_alignParentBottom="true"
+        android:layout_margin="24.0dp"
+        android:contentDescription="Add Room"
+        android:src="@android:drawable/ic_input_add"
+        app:backgroundTint="#1565c0"
+        app:elevation="6.0dp"
+        app:tint="#ffffff" />
+</RelativeLayout>

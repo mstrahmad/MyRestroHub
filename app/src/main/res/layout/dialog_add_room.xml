@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="#ffffff"
+    android:orientation="vertical"
+    android:padding="24.0dp">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="20.0dp"
+        android:text="Add New Room 🏨"
+        android:textColor="#1565c0"
+        android:textSize="22.0sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Room Number *"
+        android:textColor="#424242"
+        android:textSize="12.0sp"
+        android:textStyle="bold" />
+
+    <EditText
+        android:id="@+id/etNewRoomNo"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="16.0dp"
+        android:background="@android:drawable/edit_text"
+        android:hint="e.g. 101"
+        android:padding="12.0dp" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Floor *"
+        android:textColor="#424242"
+        android:textSize="12.0sp"
+        android:textStyle="bold" />
+
+    <EditText
+        android:id="@+id/etNewRoomFloor"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="16.0dp"
+        android:background="@android:drawable/edit_text"
+        android:hint="e.g. Ground Floor"
+        android:padding="12.0dp" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Room Type *"
+        android:textColor="#424242"
+        android:textSize="12.0sp"
+        android:textStyle="bold" />
+
+    <EditText
+        android:id="@+id/etNewRoomType"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="16.0dp"
+        android:background="@android:drawable/edit_text"
+        android:hint="e.g. Deluxe AC"
+        android:padding="12.0dp" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Price per Night (₹) *"
+        android:textColor="#424242"
+        android:textSize="12.0sp"
+        android:textStyle="bold" />
+
+    <EditText
+        android:id="@+id/etNewRoomPrice"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="16.0dp"
+        android:background="@android:drawable/edit_text"
+        android:hint="e.g. 1500"
+        android:inputType="numberDecimal"
+        android:padding="12.0dp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="end"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/btnCancelAddRoom"
+            style="?borderlessButtonStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Cancel"
+            android:textColor="#757575" />
+
+        <Button
+            android:id="@+id/btnSaveNewRoom"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12.0dp"
+            android:backgroundTint="#1565c0"
+            android:text="Save Room"
+            android:textColor="#ffffff"
+            android:textStyle="bold"
+            app:cornerRadius="8.0dp" />
+    </LinearLayout>
+</LinearLayout>

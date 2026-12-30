@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#f4f7fc">
+
+    <androidx.appcompat.widget.Toolbar
+        android:id="@+id/toolbarPrinter"
+        android:layout_width="match_parent"
+        android:layout_height="?actionBarSize"
+        android:background="#1565c0"
+        app:title="Printer Settings 🖨️"
+        app:titleTextColor="#ffffff" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_below="@id/toolbarPrinter"
+        android:padding="16.0dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="20.0dp"
+                app:cardCornerRadius="12.0dp"
+                app:cardElevation="2.0dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="16.0dp">
+
+                    <TextView
+                        android:id="@+id/tvConnectedPrinterName"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Thermal Printer (Default)"
+                        android:textColor="#333333"
+                        android:textSize="16.0sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvConnectedPrinterMac"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2.0dp"
+                        android:text="Status: Ready (Local Native Export)"
+                        android:textColor="#757575"
+                        android:textSize="13.0sp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnTestPrint"
+                        android:layout_width="match_parent"
+                        android:layout_height="55.0dp"
+                        android:layout_marginTop="16.0dp"
+                        android:text="TEST PRINT 📄"
+                        android:textColor="#ffffff"
+                        app:backgroundTint="#4caf50"
+                        app:cornerRadius="8.0dp" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8.0dp"
+                android:text="Invoice Customization"
+                android:textColor="#1565c0"
+                android:textSize="15.0sp"
+                android:textStyle="bold" />
+
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="20.0dp"
+                app:cardCornerRadius="12.0dp"
+                app:cardElevation="2.0dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="12.0dp">
+
+                    <CheckBox
+                        android:id="@+id/cbShowGstin"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:checked="true"
+                        android:text="Show GSTIN on Bill" />
+
+                    <CheckBox
+                        android:id="@+id/cbShowFssai"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:checked="true"
+                        android:text="Show FSSAI License No." />
+
+                    <CheckBox
+                        android:id="@+id/cbShowQrCode"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:checked="true"
+                        android:text="Show UPI Payment QR Code" />
+
+                    <CheckBox
+                        android:id="@+id/cbShowFooter"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:checked="true"
+                        android:text="Show Footer Message" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnSavePrinterSettings"
+                android:layout_width="match_parent"
+                android:layout_height="60.0dp"
+                android:text="SAVE PRINTER SETTINGS"
+                android:textColor="#ffffff"
+                android:textSize="16.0sp"
+                android:textStyle="bold"
+                app:backgroundTint="#1565c0"
+                app:cornerRadius="10.0dp" />
+        </LinearLayout>
+    </ScrollView>
+</RelativeLayout>

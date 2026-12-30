@@ -1,0 +1,270 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#f3f4f6"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="?actionBarSize"
+        android:background="#1565c0"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="16.0dp">
+
+        <ImageButton
+            android:id="@+id/btnBackCashbook"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="?selectableItemBackgroundBorderless"
+            android:contentDescription="Back"
+            android:src="@android:drawable/ic_menu_revert"
+            app:tint="#ffffff" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="16.0dp"
+            android:text="Cashbook (गल्ला रजिस्टर)"
+            android:textColor="#ffffff"
+            android:textSize="20.0sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16.0dp">
+
+            <HorizontalScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="16.0dp"
+                android:scrollbars="none">
+
+                <LinearLayout
+                    android:id="@+id/layoutDateFilters"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/chipToday"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="10.0dp"
+                        android:background="@drawable/chip_selected"
+                        android:paddingHorizontal="20.0dp"
+                        android:paddingVertical="8.0dp"
+                        android:text="Today"
+                        android:textColor="#ffffff"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/chipYesterday"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="10.0dp"
+                        android:background="@drawable/chip_unselected"
+                        android:paddingHorizontal="20.0dp"
+                        android:paddingVertical="8.0dp"
+                        android:text="Yesterday"
+                        android:textColor="#1565c0"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/chipThisMonth"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="10.0dp"
+                        android:background="@drawable/chip_unselected"
+                        android:paddingHorizontal="20.0dp"
+                        android:paddingVertical="8.0dp"
+                        android:text="This Month"
+                        android:textColor="#1565c0"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/chipCustomDate"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/chip_unselected"
+                        android:paddingHorizontal="20.0dp"
+                        android:paddingVertical="8.0dp"
+                        android:text="Custom Date"
+                        android:textColor="#1565c0"
+                        android:textStyle="bold" />
+                </LinearLayout>
+            </HorizontalScrollView>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="12.0dp"
+                android:orientation="horizontal"
+                android:weightSum="2.0">
+
+                <LinearLayout
+                    android:layout_width="0.0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="6.0dp"
+                    android:layout_weight="1.0"
+                    android:background="@drawable/bg_card_green_light"
+                    android:elevation="2.0dp"
+                    android:orientation="vertical"
+                    android:padding="16.0dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Total In (+)"
+                        android:textColor="#2e7d32"
+                        android:textSize="12.0sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvTotalIn"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4.0dp"
+                        android:text="₹ 0.00"
+                        android:textColor="#1b5e20"
+                        android:textSize="20.0sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0.0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6.0dp"
+                    android:layout_weight="1.0"
+                    android:background="@drawable/bg_card_red_light"
+                    android:elevation="2.0dp"
+                    android:orientation="vertical"
+                    android:padding="16.0dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Total Out (-)"
+                        android:textColor="#c62828"
+                        android:textSize="12.0sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvTotalOut"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4.0dp"
+                        android:text="₹ 0.00"
+                        android:textColor="#b71c1c"
+                        android:textSize="20.0sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="20.0dp"
+                android:orientation="horizontal"
+                android:weightSum="2.0">
+
+                <LinearLayout
+                    android:layout_width="0.0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="6.0dp"
+                    android:layout_weight="1.0"
+                    android:background="@drawable/bg_card_purple_light"
+                    android:elevation="2.0dp"
+                    android:orientation="vertical"
+                    android:padding="16.0dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Cash In Galla 💵"
+                        android:textColor="#6a1b9a"
+                        android:textSize="12.0sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvCashInDrawer"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4.0dp"
+                        android:text="₹ 0.00"
+                        android:textColor="#4a148c"
+                        android:textSize="20.0sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0.0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6.0dp"
+                    android:layout_weight="1.0"
+                    android:background="@drawable/bg_card_blue_light"
+                    android:elevation="2.0dp"
+                    android:orientation="vertical"
+                    android:padding="16.0dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="UPI in Bank 🏦"
+                        android:textColor="#1565c0"
+                        android:textSize="12.0sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvUpiInBank"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4.0dp"
+                        android:text="₹ 0.00"
+                        android:textColor="#0d47a1"
+                        android:textSize="20.0sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <Button
+                android:id="@+id/btnPrintDayClose"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="24.0dp"
+                android:backgroundTint="#d32f2f"
+                android:padding="14.0dp"
+                android:text="🖨️ PRINT DAY-CLOSE REPORT (Z-REPORT)"
+                android:textColor="#ffffff"
+                android:textSize="14.0sp"
+                android:textStyle="bold"
+                app:cornerRadius="10.0dp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="12.0dp"
+                android:text="All Transactions (सभी लेन-देन)"
+                android:textColor="#212121"
+                android:textSize="16.0sp"
+                android:textStyle="bold" />
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvCashbookTransactions"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:nestedScrollingEnabled="false"
+                android:overScrollMode="never" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

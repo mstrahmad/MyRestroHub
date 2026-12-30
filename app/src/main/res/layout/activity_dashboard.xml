@@ -1,0 +1,576 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#f4f7fc">
+
+    <LinearLayout
+        android:id="@+id/topHeader"
+        android:layout_width="match_parent"
+        android:layout_height="95.0dp"
+        android:layout_alignParentTop="true"
+        android:background="#1565c0"
+        android:elevation="8.0dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="16.0dp"
+        android:paddingTop="28.0dp">
+
+        <LinearLayout
+            android:layout_width="0.0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1.0"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tvShopNameHeader"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="marquee"
+                android:focusable="true"
+                android:focusableInTouchMode="true"
+                android:letterSpacing="0.03"
+                android:marqueeRepeatLimit="marquee_forever"
+                android:scrollHorizontally="true"
+                android:singleLine="true"
+                android:text="Smart Restaurant"
+                android:textColor="#ffffff"
+                android:textSize="22.0sp"
+                android:textStyle="bold">
+
+                <requestFocus />
+            </TextView>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Smart Resto POS"
+                android:textColor="#90caf9"
+                android:textSize="12.0sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_above="@id/bottomNav"
+        android:layout_below="@id/topHeader"
+        android:clipToPadding="false"
+        android:paddingBottom="20.0dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardWalletWarningBanner"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="16.0dp"
+                android:layout_marginTop="12.0dp"
+                android:layout_marginBottom="4.0dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:foreground="?selectableItemBackground"
+                android:visibility="gone"
+                app:cardBackgroundColor="#fef2f2"
+                app:cardCornerRadius="14.0dp"
+                app:cardElevation="2.0dp"
+                app:strokeColor="#fca5a5"
+                app:strokeWidth="1.0dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="14.0dp"
+                    android:paddingVertical="10.0dp">
+
+                    <TextView
+                        android:id="@+id/tvWalletWarningText"
+                        android:layout_width="0.0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1.0"
+                        android:text="⚠️ System Running in Local Standalone Mode"
+                        android:textColor="#b91c1c"
+                        android:textSize="12.0sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/btnBannerRecharge"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8.0dp"
+                        android:background="@drawable/bg_badge_solid_red_pill"
+                        android:paddingHorizontal="12.0dp"
+                        android:paddingVertical="6.0dp"
+                        android:text="OFFLINE"
+                        android:textColor="#ffffff"
+                        android:textSize="11.0sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="16.0dp"
+                android:layout_marginTop="16.0dp"
+                android:layout_marginBottom="8.0dp"
+                app:cardBackgroundColor="#1a237e"
+                app:cardCornerRadius="20.0dp"
+                app:cardElevation="6.0dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:backgroundTint="#10ffffff"
+                    android:orientation="vertical"
+                    android:padding="20.0dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="↓ Today's Total Sale"
+                        android:textColor="#c5cae9"
+                        android:textSize="13.0sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvTodaySale"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2.0dp"
+                        android:text="₹ 0.00"
+                        android:textColor="#ffffff"
+                        android:textSize="38.0sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvTotalOrders"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8.0dp"
+                        android:text="0 Orders"
+                        android:textColor="#ffffff"
+                        android:textSize="14.0sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="16.0dp"
+                android:orientation="horizontal"
+                android:paddingHorizontal="12.0dp"
+                android:weightSum="3.0">
+
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="0.0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_margin="4.0dp"
+                    android:layout_weight="1.0"
+                    app:cardBackgroundColor="#ffffff"
+                    app:cardCornerRadius="12.0dp"
+                    app:cardElevation="2.0dp"
+                    app:strokeColor="#e3f2fd"
+                    app:strokeWidth="1.0dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="12.0dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="🍽️ Dine In"
+                            android:textColor="#757575"
+                            android:textSize="12.0sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tvDineInSale"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6.0dp"
+                            android:text="₹0.00"
+                            android:textColor="#212121"
+                            android:textSize="16.0sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tvDineInCount"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2.0dp"
+                            android:text="0 Order"
+                            android:textColor="#9e9e9e"
+                            android:textSize="11.0sp" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="0.0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_margin="4.0dp"
+                    android:layout_weight="1.0"
+                    app:cardBackgroundColor="#ffffff"
+                    app:cardCornerRadius="12.0dp"
+                    app:cardElevation="2.0dp"
+                    app:strokeColor="#fff3e0"
+                    app:strokeWidth="1.0dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="12.0dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="🛍️ Parcel"
+                            android:textColor="#757575"
+                            android:textSize="12.0sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tvTakeAwaySale"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6.0dp"
+                            android:text="₹0.00"
+                            android:textColor="#212121"
+                            android:textSize="16.0sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tvTakeAwayCount"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2.0dp"
+                            android:text="0 Order"
+                            android:textColor="#9e9e9e"
+                            android:textSize="11.0sp" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="0.0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_margin="4.0dp"
+                    android:layout_weight="1.0"
+                    app:cardBackgroundColor="#ffffff"
+                    app:cardCornerRadius="12.0dp"
+                    app:cardElevation="2.0dp"
+                    app:strokeColor="#fce4ec"
+                    app:strokeWidth="1.0dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="12.0dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="🛵 Online"
+                            android:textColor="#757575"
+                            android:textSize="12.0sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tvOnlineSale"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6.0dp"
+                            android:text="₹0.00"
+                            android:textColor="#212121"
+                            android:textSize="16.0sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tvOnlineCount"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2.0dp"
+                            android:text="0 Order"
+                            android:textColor="#9e9e9e"
+                            android:textSize="11.0sp" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+            </LinearLayout>
+
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="16.0dp"
+                android:layout_marginBottom="16.0dp"
+                app:cardBackgroundColor="#6200ea"
+                app:cardCornerRadius="16.0dp"
+                app:cardElevation="4.0dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingVertical="16.0dp">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="16.0dp"
+                        android:letterSpacing="0.15"
+                        android:text="QUICK ACTIONS"
+                        android:textAlignment="center"
+                        android:textColor="#d1c4e9"
+                        android:textSize="11.0sp"
+                        android:textStyle="bold" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:weightSum="3.0">
+
+                        <LinearLayout
+                            android:id="@+id/btnActionDineIn"
+                            android:layout_width="0.0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1.0"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:foreground="?selectableItemBackgroundBorderless"
+                            android:gravity="center"
+                            android:orientation="vertical">
+
+                            <com.google.android.material.card.MaterialCardView
+                                android:layout_width="60.0dp"
+                                android:layout_height="60.0dp"
+                                app:cardBackgroundColor="#ffffff"
+                                app:cardCornerRadius="30.0dp"
+                                app:cardElevation="0.0dp">
+
+                                <TextView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="match_parent"
+                                    android:gravity="center"
+                                    android:text="🍽️"
+                                    android:textSize="26.0sp" />
+                            </com.google.android.material.card.MaterialCardView>
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="8.0dp"
+                                android:text="Dine In"
+                                android:textColor="#ffffff"
+                                android:textSize="13.0sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:id="@+id/btnActionTakeAway"
+                            android:layout_width="0.0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1.0"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:foreground="?selectableItemBackgroundBorderless"
+                            android:gravity="center"
+                            android:orientation="vertical">
+
+                            <com.google.android.material.card.MaterialCardView
+                                android:layout_width="60.0dp"
+                                android:layout_height="60.0dp"
+                                app:cardBackgroundColor="#ffffff"
+                                app:cardCornerRadius="30.0dp"
+                                app:cardElevation="0.0dp">
+
+                                <TextView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="match_parent"
+                                    android:gravity="center"
+                                    android:text="🛍️"
+                                    android:textSize="26.0sp" />
+                            </com.google.android.material.card.MaterialCardView>
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="8.0dp"
+                                android:text="Take Away"
+                                android:textColor="#ffffff"
+                                android:textSize="13.0sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:id="@+id/btnActionDelivery"
+                            android:layout_width="0.0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1.0"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:foreground="?selectableItemBackgroundBorderless"
+                            android:gravity="center"
+                            android:orientation="vertical">
+
+                            <com.google.android.material.card.MaterialCardView
+                                android:layout_width="60.0dp"
+                                android:layout_height="60.0dp"
+                                app:cardBackgroundColor="#ffffff"
+                                app:cardCornerRadius="30.0dp"
+                                app:cardElevation="0.0dp">
+
+                                <TextView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="match_parent"
+                                    android:gravity="center"
+                                    android:text="🛵"
+                                    android:textSize="26.0sp" />
+                            </com.google.android.material.card.MaterialCardView>
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="8.0dp"
+                                android:text="Delivery"
+                                android:textColor="#ffffff"
+                                android:textSize="13.0sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="20.0dp"
+                android:layout_marginTop="8.0dp"
+                android:layout_marginBottom="8.0dp"
+                android:letterSpacing="0.1"
+                android:text="🔴 LIVE KITCHEN &amp; TABLES"
+                android:textColor="#757575"
+                android:textSize="12.0sp"
+                android:textStyle="bold" />
+
+            <GridLayout
+                android:id="@+id/llLiveActivityContainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:clipToPadding="false"
+                android:columnCount="2"
+                android:paddingHorizontal="12.0dp"
+                android:paddingBottom="20.0dp">
+
+                <TextView
+                    android:id="@+id/tvNoLiveActivity"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_columnSpan="2"
+                    android:paddingVertical="20.0dp"
+                    android:text="No running tables right now."
+                    android:textAlignment="center"
+                    android:textColor="#9e9e9e"
+                    android:textSize="14.0sp" />
+            </GridLayout>
+
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="16.0dp"
+                android:layout_marginTop="10.0dp"
+                android:layout_marginBottom="30.0dp"
+                app:cardBackgroundColor="#ffffff"
+                app:cardCornerRadius="22.0dp"
+                app:cardElevation="10.0dp"
+                app:strokeColor="#f0f0f0"
+                app:strokeWidth="1.0dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="18.0dp">
+
+                    <RelativeLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="15.0dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:letterSpacing="0.02"
+                            android:text="🔥 Today's Bestsellers"
+                            android:textColor="#1a237e"
+                            android:textSize="17.0sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/btnSeeAllItems"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_alignParentEnd="true"
+                            android:layout_centerVertical="true"
+                            android:background="?selectableItemBackgroundBorderless"
+                            android:paddingHorizontal="8.0dp"
+                            android:paddingVertical="4.0dp"
+                            android:text="All Items ›"
+                            android:textColor="#1565c0"
+                            android:textSize="12.0sp"
+                            android:textStyle="bold" />
+                    </RelativeLayout>
+
+                    <LinearLayout
+                        android:id="@+id/llTopItemsContainer"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/tvNoTrendingDashboard"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:paddingVertical="20.0dp"
+                            android:text="Analyzing today's kitchen data... 📊"
+                            android:textAlignment="center"
+                            android:textColor="#9e9e9e"
+                            android:textSize="13.0sp"
+                            android:textStyle="italic" />
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+        </LinearLayout>
+    </ScrollView>
+
+    <com.google.android.material.bottomnavigation.BottomNavigationView
+        android:id="@+id/bottomNav"
+        style="@style/Widget.MaterialComponents.BottomNavigationView"
+        android:layout_width="match_parent"
+        android:layout_height="96.0dp"
+        android:layout_alignParentBottom="true"
+        android:background="@drawable/bottom_nav_bg"
+        app:elevation="24.0dp"
+        app:itemBackground="@android:color/transparent"
+        app:itemIconSize="30.0dp"
+        app:itemIconTint="@color/nav_item_color"
+        app:itemPaddingBottom="6.0dp"
+        app:itemPaddingTop="6.0dp"
+        app:itemRippleColor="@android:color/transparent"
+        app:itemTextAppearanceActive="@style/BottomNavigationLabel"
+        app:itemTextAppearanceInactive="@style/BottomNavigationLabel"
+        app:itemTextColor="@color/nav_item_color"
+        app:labelVisibilityMode="labeled"
+        app:menu="@menu/menu_bottom" />
+</RelativeLayout>

@@ -1,0 +1,289 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#0f5fb8"
+    android:fitsSystemWindows="true"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_pos_header"
+        android:gravity="center_vertical"
+        android:minHeight="76.0dp"
+        android:orientation="horizontal"
+        android:paddingStart="14.0dp"
+        android:paddingTop="10.0dp"
+        android:paddingEnd="14.0dp"
+        android:paddingBottom="14.0dp">
+
+        <LinearLayout
+            android:layout_width="0.0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1.0"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:text="Touch POS"
+                android:textColor="#ffffff"
+                android:textSize="22.0sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvPosHeaderSubtitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3.0dp"
+                android:ellipsize="end"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:text="Live restaurant billing"
+                android:textColor="#d7ecff"
+                android:textSize="12.0sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <androidx.cardview.widget.CardView
+            android:id="@+id/cardTableSelector"
+            android:layout_width="wrap_content"
+            android:layout_height="48.0dp"
+            android:layout_marginStart="8.0dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:foreground="?selectableItemBackground"
+            app:cardBackgroundColor="#ffffff"
+            app:cardCornerRadius="18.0dp"
+            app:cardElevation="3.0dp">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:minWidth="126.0dp"
+                android:orientation="horizontal"
+                android:paddingStart="12.0dp"
+                android:paddingEnd="10.0dp">
+
+                <TextView
+                    android:id="@+id/tvSelectedTable"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxWidth="200.0dp"
+                    android:singleLine="true"
+                    android:text="📦 PARCEL"
+                    android:textColor="#0f5fb8"
+                    android:textSize="15.0sp"
+                    android:textStyle="bold" />
+
+                <ImageView
+                    android:layout_width="18.0dp"
+                    android:layout_height="18.0dp"
+                    android:layout_marginStart="5.0dp"
+                    android:src="@android:drawable/arrow_down_float"
+                    app:tint="#0f5fb8" />
+            </LinearLayout>
+        </androidx.cardview.widget.CardView>
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0.0dp"
+        android:layout_weight="1.0"
+        android:background="#eef3f8"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10.0dp"
+            android:layout_marginTop="10.0dp"
+            android:layout_marginEnd="10.0dp"
+            android:background="@drawable/bg_pos_search_panel"
+            android:elevation="3.0dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="8.0dp">
+
+            <EditText
+                android:id="@+id/etSearchRestoItem"
+                android:layout_width="0.0dp"
+                android:layout_height="48.0dp"
+                android:layout_weight="1.0"
+                android:background="@drawable/bg_pos_search_input"
+                android:hint="🔍 Search item..."
+                android:inputType="text"
+                android:paddingStart="15.0dp"
+                android:paddingEnd="15.0dp"
+                android:singleLine="true"
+                android:textColor="#1f2937"
+                android:textColorHint="#94a3b8"
+                android:textSize="15.0sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/layoutCategoryAndItems"
+            android:layout_width="match_parent"
+            android:layout_height="0.0dp"
+            android:layout_marginTop="10.0dp"
+            android:layout_weight="1.0"
+            android:orientation="horizontal"
+            android:weightSum="10.0">
+
+            <LinearLayout
+                android:id="@+id/layoutCategoryRail"
+                android:layout_width="0.0dp"
+                android:layout_height="match_parent"
+                android:layout_marginStart="8.0dp"
+                android:layout_marginEnd="6.0dp"
+                android:layout_weight="3.0"
+                android:background="#ffffff"
+                android:elevation="2.0dp"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="42.0dp"
+                    android:background="@drawable/bg_pos_section_header"
+                    android:gravity="center_vertical"
+                    android:paddingStart="10.0dp"
+                    android:paddingEnd="8.0dp"
+                    android:text="CATEGORIES"
+                    android:textColor="#64748b"
+                    android:textSize="11.0sp"
+                    android:textStyle="bold" />
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/rvCategories"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:clipToPadding="false"
+                    android:paddingTop="4.0dp"
+                    android:paddingBottom="10.0dp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/layoutItemPanel"
+                android:layout_width="0.0dp"
+                android:layout_height="match_parent"
+                android:layout_marginEnd="8.0dp"
+                android:layout_weight="7.0"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tvCurrentCategoryName"
+                    android:layout_width="match_parent"
+                    android:layout_height="42.0dp"
+                    android:background="@drawable/bg_pos_section_header"
+                    android:gravity="center_vertical"
+                    android:paddingStart="12.0dp"
+                    android:paddingEnd="12.0dp"
+                    android:text="All Items"
+                    android:textColor="#0f5fb8"
+                    android:textSize="15.0sp"
+                    android:textStyle="bold" />
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/rvRestoItems"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:clipToPadding="false"
+                    android:paddingStart="2.0dp"
+                    android:paddingTop="6.0dp"
+                    android:paddingEnd="2.0dp"
+                    android:paddingBottom="10.0dp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_pos_bottom_bar"
+            android:elevation="14.0dp"
+            android:gravity="center_vertical"
+            android:minHeight="82.0dp"
+            android:orientation="horizontal"
+            android:paddingStart="14.0dp"
+            android:paddingTop="10.0dp"
+            android:paddingEnd="14.0dp"
+            android:paddingBottom="12.0dp"
+            android:weightSum="10.0">
+
+            <LinearLayout
+                android:id="@+id/layoutCartSummaryClickable"
+                android:layout_width="0.0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="4.0"
+                android:clickable="true"
+                android:focusable="true"
+                android:foreground="?selectableItemBackground"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tvCartItemsCount"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:includeFontPadding="false"
+                    android:text="0 Items in Cart 🛒"
+                    android:textColor="#64748b"
+                    android:textSize="12.0sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvCartGrandTotal"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3.0dp"
+                    android:includeFontPadding="false"
+                    android:text="₹ 0.00"
+                    android:textColor="#0f5fb8"
+                    android:textSize="22.0sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0.0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="6.0"
+                android:gravity="end"
+                android:orientation="horizontal">
+
+                <androidx.appcompat.widget.AppCompatButton
+                    android:id="@+id/btnHoldKOT"
+                    android:layout_width="0.0dp"
+                    android:layout_height="52.0dp"
+                    android:layout_marginEnd="8.0dp"
+                    android:layout_weight="1.0"
+                    android:background="@drawable/bg_pos_kot_button"
+                    android:minWidth="0.0dp"
+                    android:paddingStart="8.0dp"
+                    android:paddingEnd="8.0dp"
+                    android:text="HOLD / KOT"
+                    android:textColor="#ffffff"
+                    android:textSize="13.0sp"
+                    android:textStyle="bold"
+                    app:backgroundTint="#f59e0b" />
+
+                <androidx.appcompat.widget.AppCompatButton
+                    android:id="@+id/btnSavePayOrder"
+                    android:layout_width="0.0dp"
+                    android:layout_height="52.0dp"
+                    android:layout_weight="1.0"
+                    android:background="@drawable/bg_pos_save_button"
+                    android:minWidth="0.0dp"
+                    android:paddingStart="8.0dp"
+                    android:paddingEnd="8.0dp"
+                    android:text="SAVE BILL"
+                    android:textColor="#ffffff"
+                    android:textSize="13.0sp"
+                    android:textStyle="bold"
+                    app:backgroundTint="#16a34a" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

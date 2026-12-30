@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#f0f2f5">
+
+    <LinearLayout
+        android:id="@+id/llToolbarHistory"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="#1565c0"
+        android:elevation="4.0dp"
+        android:orientation="horizontal"
+        android:paddingHorizontal="16.0dp"
+        android:paddingTop="35.0dp"
+        android:paddingBottom="15.0dp">
+
+        <ImageButton
+            android:id="@+id/btnBackHistory"
+            android:layout_width="40.0dp"
+            android:layout_height="40.0dp"
+            android:background="?selectableItemBackgroundBorderless"
+            android:contentDescription="Back"
+            android:src="@android:drawable/ic_menu_revert"
+            app:tint="#ffffff" />
+
+        <TextView
+            android:layout_width="0.0dp"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_vertical"
+            android:layout_marginStart="15.0dp"
+            android:layout_weight="1.0"
+            android:text="Room Bill History"
+            android:textColor="#ffffff"
+            android:textSize="20.0sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_below="@id/llToolbarHistory"
+        android:padding="16.0dp">
+
+        <LinearLayout
+            android:id="@+id/llRoomHistoryContainer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+    </ScrollView>
+</RelativeLayout>

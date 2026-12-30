@@ -1,0 +1,26 @@
+# Gradle & Build outputs
+*.iml
+.gradle
+/build
+/*/build
+/captures
+.externalNativeBuild
+.cxx
+
+# IDE & OS Configuration
+/.idea/
+.DS_Store
+Thumbs.db
+
+# Environment & Local Properties
+/local.properties
+local.properties
+
+# Keystores & Credentials
+*.jks
+*.keystore
+*.p8
+*.p12
+*.pem
+*.key
+google-services.json

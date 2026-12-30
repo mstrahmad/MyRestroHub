@@ -1,0 +1,230 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#f5f7fa"
+    android:orientation="vertical">
+
+    <androidx.appcompat.widget.Toolbar
+        android:id="@+id/toolbarRestaurantReports"
+        android:layout_width="match_parent"
+        android:layout_height="?actionBarSize"
+        android:background="#1565c0"
+        app:title="GST &amp; Reports"
+        app:titleTextColor="#ffffff" />
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipToPadding="false"
+        android:padding="16.0dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="28.0dp"
+                app:cardBackgroundColor="#ffffff"
+                app:cardCornerRadius="16.0dp"
+                app:cardElevation="3.0dp"
+                app:strokeColor="#e0e5ed"
+                app:strokeWidth="1.0dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="14.0dp">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Restaurant Reports Center"
+                        android:textColor="#111827"
+                        android:textSize="20.0sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4.0dp"
+                        android:text="Tap any report to preview summary and download native PDF report."
+                        android:textColor="#64748b"
+                        android:textSize="12.0sp" />
+
+                    <GridLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12.0dp"
+                        android:columnCount="2">
+
+                        <com.google.android.material.card.MaterialCardView
+                            android:id="@+id/btnDownloadSalesPdf"
+                            android:layout_width="0.0dp"
+                            android:layout_height="118.0dp"
+                            android:layout_columnWeight="1.0"
+                            android:layout_margin="6.0dp"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:foreground="?selectableItemBackground"
+                            app:cardBackgroundColor="#ffffff"
+                            app:cardCornerRadius="16.0dp"
+                            app:cardElevation="2.0dp"
+                            app:strokeColor="#d8e2f0"
+                            app:strokeWidth="1.0dp">
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:gravity="center"
+                                android:orientation="vertical"
+                                android:padding="10.0dp">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="📊"
+                                    android:textSize="30.0sp" />
+
+                                <TextView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:gravity="center"
+                                    android:maxLines="2"
+                                    android:text="Sales Summary"
+                                    android:textColor="#263238"
+                                    android:textSize="13.0sp"
+                                    android:textStyle="bold" />
+                            </LinearLayout>
+                        </com.google.android.material.card.MaterialCardView>
+
+                        <com.google.android.material.card.MaterialCardView
+                            android:id="@+id/btnBillWisePdf"
+                            android:layout_width="0.0dp"
+                            android:layout_height="118.0dp"
+                            android:layout_columnWeight="1.0"
+                            android:layout_margin="6.0dp"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:foreground="?selectableItemBackground"
+                            app:cardBackgroundColor="#ffffff"
+                            app:cardCornerRadius="16.0dp"
+                            app:cardElevation="2.0dp"
+                            app:strokeColor="#d8e2f0"
+                            app:strokeWidth="1.0dp">
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:gravity="center"
+                                android:orientation="vertical"
+                                android:padding="10.0dp">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="🧾"
+                                    android:textSize="30.0sp" />
+
+                                <TextView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:gravity="center"
+                                    android:maxLines="2"
+                                    android:text="Bill Wise Sales"
+                                    android:textColor="#263238"
+                                    android:textSize="13.0sp"
+                                    android:textStyle="bold" />
+                            </LinearLayout>
+                        </com.google.android.material.card.MaterialCardView>
+
+                        <com.google.android.material.card.MaterialCardView
+                            android:id="@+id/btnItemWisePdf"
+                            android:layout_width="0.0dp"
+                            android:layout_height="118.0dp"
+                            android:layout_columnWeight="1.0"
+                            android:layout_margin="6.0dp"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:foreground="?selectableItemBackground"
+                            app:cardBackgroundColor="#ffffff"
+                            app:cardCornerRadius="16.0dp"
+                            app:cardElevation="2.0dp"
+                            app:strokeColor="#d8e2f0"
+                            app:strokeWidth="1.0dp">
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:gravity="center"
+                                android:orientation="vertical"
+                                android:padding="10.0dp">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="🍽️"
+                                    android:textSize="30.0sp" />
+
+                                <TextView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:gravity="center"
+                                    android:maxLines="2"
+                                    android:text="Item Wise Report"
+                                    android:textColor="#263238"
+                                    android:textSize="13.0sp"
+                                    android:textStyle="bold" />
+                            </LinearLayout>
+                        </com.google.android.material.card.MaterialCardView>
+
+                        <com.google.android.material.card.MaterialCardView
+                            android:id="@+id/btnPaymentModePdf"
+                            android:layout_width="0.0dp"
+                            android:layout_height="118.0dp"
+                            android:layout_columnWeight="1.0"
+                            android:layout_margin="6.0dp"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:foreground="?selectableItemBackground"
+                            app:cardBackgroundColor="#ffffff"
+                            app:cardCornerRadius="16.0dp"
+                            app:cardElevation="2.0dp"
+                            app:strokeColor="#d8e2f0"
+                            app:strokeWidth="1.0dp">
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:gravity="center"
+                                android:orientation="vertical"
+                                android:padding="10.0dp">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="💳"
+                                    android:textSize="30.0sp" />
+
+                                <TextView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:gravity="center"
+                                    android:maxLines="2"
+                                    android:text="Payment Mode"
+                                    android:textColor="#263238"
+                                    android:textSize="13.0sp"
+                                    android:textStyle="bold" />
+                            </LinearLayout>
+                        </com.google.android.material.card.MaterialCardView>
+                    </GridLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</LinearLayout>

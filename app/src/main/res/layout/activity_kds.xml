@@ -1,0 +1,317 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#f1f5f9">
+
+    <LinearLayout
+        android:id="@+id/kdsHeaderBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="#1565c0"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="12.0dp"
+        android:paddingTop="34.0dp"
+        android:paddingEnd="12.0dp"
+        android:paddingBottom="12.0dp">
+
+        <ImageButton
+            android:id="@+id/btnKdsBack"
+            android:layout_width="40.0dp"
+            android:layout_height="40.0dp"
+            android:background="?selectableItemBackgroundBorderless"
+            android:contentDescription="Back"
+            android:src="@android:drawable/ic_menu_revert"
+            app:tint="@android:color/white" />
+
+        <LinearLayout
+            android:layout_width="0.0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8.0dp"
+            android:layout_weight="1.0"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Kitchen Display (KDS)"
+                android:textColor="@android:color/white"
+                android:textSize="18.0sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvKdsShopSubtitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Live Kitchen Queue"
+                android:textColor="#dbeafe"
+                android:textSize="12.0sp" />
+        </LinearLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnKdsRecall"
+            style="@style/Widget.Material3.Button.TonalButton"
+            android:layout_width="wrap_content"
+            android:layout_height="38.0dp"
+            android:layout_marginEnd="6.0dp"
+            android:minWidth="0.0dp"
+            android:paddingHorizontal="10.0dp"
+            android:text="Recall"
+            android:textColor="@android:color/white"
+            android:textSize="12.0sp"
+            android:visibility="gone"
+            app:backgroundTint="#1e40af" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnKdsSound"
+            style="@style/Widget.Material3.Button.TonalButton"
+            android:layout_width="wrap_content"
+            android:layout_height="38.0dp"
+            android:minWidth="0.0dp"
+            android:paddingHorizontal="10.0dp"
+            android:text="Sound ON"
+            android:textColor="@android:color/white"
+            android:textSize="12.0sp"
+            app:backgroundTint="#0f172a" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/kdsStatsRow"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_below="@id/kdsHeaderBar"
+        android:orientation="horizontal"
+        android:paddingHorizontal="12.0dp"
+        android:paddingTop="10.0dp"
+        android:paddingBottom="6.0dp">
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="0.0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="6.0dp"
+            android:layout_weight="1.0"
+            app:cardBackgroundColor="@android:color/white"
+            app:cardCornerRadius="10.0dp"
+            app:cardElevation="1.0dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:paddingVertical="8.0dp">
+
+                <TextView
+                    android:id="@+id/tvKdsCountTotal"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="0"
+                    android:textColor="#0f172a"
+                    android:textSize="18.0sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Active"
+                    android:textColor="#64748b"
+                    android:textSize="11.0sp" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="0.0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="6.0dp"
+            android:layout_weight="1.0"
+            app:cardBackgroundColor="#fffbeb"
+            app:cardCornerRadius="10.0dp"
+            app:cardElevation="1.0dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:paddingVertical="8.0dp">
+
+                <TextView
+                    android:id="@+id/tvKdsCountNew"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="0"
+                    android:textColor="#b45309"
+                    android:textSize="18.0sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="New"
+                    android:textColor="#b45309"
+                    android:textSize="11.0sp" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="0.0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="6.0dp"
+            android:layout_weight="1.0"
+            app:cardBackgroundColor="#eff6ff"
+            app:cardCornerRadius="10.0dp"
+            app:cardElevation="1.0dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:paddingVertical="8.0dp">
+
+                <TextView
+                    android:id="@+id/tvKdsCountCooking"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="0"
+                    android:textColor="#1d4ed8"
+                    android:textSize="18.0sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Cooking"
+                    android:textColor="#1d4ed8"
+                    android:textSize="11.0sp" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="0.0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1.0"
+            app:cardBackgroundColor="#f0fdf4"
+            app:cardCornerRadius="10.0dp"
+            app:cardElevation="1.0dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:paddingVertical="8.0dp">
+
+                <TextView
+                    android:id="@+id/tvKdsCountReady"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="0"
+                    android:textColor="#15803d"
+                    android:textSize="18.0sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Ready"
+                    android:textColor="#15803d"
+                    android:textSize="11.0sp" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+    </LinearLayout>
+
+    <HorizontalScrollView
+        android:id="@+id/kdsFilterScroll"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_below="@id/kdsStatsRow"
+        android:paddingHorizontal="12.0dp"
+        android:paddingVertical="6.0dp"
+        android:scrollbars="none">
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/kdsChipGroup"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:singleLine="true"
+            app:singleSelection="true">
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipKdsAll"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                android:text="All Orders" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipKdsDineIn"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Dine-In" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipKdsParcel"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Parcel" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipKdsOnline"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Online" />
+        </com.google.android.material.chip.ChipGroup>
+    </HorizontalScrollView>
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvKdsOrders"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_below="@id/kdsFilterScroll"
+        android:clipToPadding="false"
+        android:paddingHorizontal="12.0dp"
+        android:paddingTop="4.0dp"
+        android:paddingBottom="20.0dp" />
+
+    <LinearLayout
+        android:id="@+id/llKdsEmpty"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_centerInParent="true"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="24.0dp"
+        android:visibility="gone">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="👨‍🍳"
+            android:textSize="48.0sp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8.0dp"
+            android:text="All caught up!"
+            android:textColor="#0f172a"
+            android:textSize="18.0sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4.0dp"
+            android:gravity="center"
+            android:text="Naye KOT ya kitchen orders aate hi yahan live dikhenge."
+            android:textColor="#64748b"
+            android:textSize="13.0sp" />
+    </LinearLayout>
+</RelativeLayout>

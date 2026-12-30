@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#f8f9fa"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:padding="24.0dp">
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="0.0dp"
+        android:layout_weight="1.0" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="16.0dp"
+        android:text="🍽️"
+        android:textSize="60.0sp" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="8.0dp"
+        android:text="@string/setup_restaurant_title"
+        android:textColor="#1565c0"
+        android:textSize="26.0sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="32.0dp"
+        android:paddingHorizontal="16.0dp"
+        android:text="@string/setup_restaurant_subtitle"
+        android:textAlignment="center"
+        android:textColor="#757575"
+        android:textSize="14.0sp" />
+
+    <com.google.android.material.textfield.TextInputLayout
+        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="24.0dp"
+        android:hint="Restaurant Name *"
+        app:boxCornerRadiusBottomEnd="12.0dp"
+        app:boxCornerRadiusBottomStart="12.0dp"
+        app:boxCornerRadiusTopEnd="12.0dp"
+        app:boxCornerRadiusTopStart="12.0dp"
+        app:boxStrokeColor="#1565c0"
+        app:hintTextColor="#1565c0">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/etSetupName"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="textCapWords"
+            android:textColor="#212121"
+            android:textSize="16.0sp" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnStartApp"
+        android:layout_width="match_parent"
+        android:layout_height="60.0dp"
+        android:layout_marginBottom="16.0dp"
+        android:text="LET'S START 🚀"
+        android:textSize="16.0sp"
+        android:textStyle="bold"
+        app:backgroundTint="#1565c0"
+        app:cornerRadius="12.0dp" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="0.0dp"
+        android:layout_weight="1.0" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="8.0dp"
+        android:text="Are you a staff member?"
+        android:textColor="#757575"
+        android:textSize="14.0sp" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnRoleStaff"
+        style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+        android:layout_width="match_parent"
+        android:layout_height="55.0dp"
+        android:text="👨‍💼 LOGIN AS STAFF"
+        android:textColor="#e91e63"
+        app:cornerRadius="12.0dp"
+        app:strokeColor="#e91e63" />
+</LinearLayout>

@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="8.0dp"
+    android:background="@drawable/bg_rounded_border"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingHorizontal="16.0dp"
+    android:paddingVertical="12.0dp">
+
+    <TextView
+        android:id="@+id/tvTransIcon"
+        android:layout_width="45.0dp"
+        android:layout_height="45.0dp"
+        android:layout_marginEnd="12.0dp"
+        android:background="#e3f2fd"
+        android:gravity="center"
+        android:text="🍽️"
+        android:textSize="20.0sp" />
+
+    <LinearLayout
+        android:layout_width="0.0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1.0"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/tvTransTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="POS Cash Bill"
+            android:textColor="#212121"
+            android:textSize="15.0sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvTransSubtitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="INV-1042 • 12:30 PM"
+            android:textColor="#757575"
+            android:textSize="12.0sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:gravity="end"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/tvTransAmount"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="₹ 500.00"
+            android:textColor="#388e3c"
+            android:textSize="16.0sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvTransMode"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4.0dp"
+            android:background="#e3f2fd"
+            android:paddingHorizontal="6.0dp"
+            android:paddingVertical="2.0dp"
+            android:text="CASH"
+            android:textColor="#1565c0"
+            android:textSize="10.0sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+</LinearLayout>

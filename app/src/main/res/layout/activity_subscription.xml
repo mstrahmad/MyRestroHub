@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#101c2e"
+    android:fitsSystemWindows="true">
+
+    <androidx.appcompat.widget.Toolbar
+        android:id="@+id/toolbarSub"
+        android:layout_width="match_parent"
+        android:layout_height="?actionBarSize"
+        android:background="#101c2e"
+        app:title="Choose Your Plan 👑"
+        app:titleTextColor="#ffffff" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_below="@id/toolbarSub"
+        android:fillViewport="true"
+        android:padding="20.0dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="16.0dp"
+                app:cardBackgroundColor="#ff9800"
+                app:cardCornerRadius="16.0dp"
+                app:cardElevation="6.0dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="20.0dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Resto Pro Plan 🚀"
+                        android:textColor="#101c2e"
+                        android:textSize="20.0sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4.0dp"
+                        android:text="Active Plan • Unlimited Orders &amp; Offline Management"
+                        android:textColor="#1e293b"
+                        android:textSize="13.0sp" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="10.0dp"
+                android:text="Plan Details:"
+                android:textColor="#94a3b8"
+                android:textSize="14.0sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:lineSpacingExtra="6.0dp"
+                android:text="✔ Full Offline POS Billing &amp; KOT\n✔ Menu &amp; Item Management\n✔ Kitchen Display System (KDS)\n✔ Hotel Room &amp; Table Management\n✔ Staff Roles &amp; Attendance Ledger\n✔ Customer Khata &amp; Cashbook\n✔ Analytics &amp; Native PDF Reports\n✔ Raw Material Inventory &amp; Stock Deduction"
+                android:textColor="#ffffff"
+                android:textSize="14.0sp" />
+        </LinearLayout>
+    </ScrollView>
+</RelativeLayout>

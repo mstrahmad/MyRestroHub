@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="#ffffff"
+    android:orientation="vertical"
+    android:padding="20.0dp">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="15.0dp"
+        android:text="Add New Category"
+        android:textColor="#212121"
+        android:textSize="18.0sp"
+        android:textStyle="bold" />
+
+    <EditText
+        android:id="@+id/etNewCategoryName"
+        android:layout_width="match_parent"
+        android:layout_height="50.0dp"
+        android:layout_marginBottom="20.0dp"
+        android:background="#f5f5f5"
+        android:hint="Category Name (e.g., Starters, Breads)"
+        android:paddingHorizontal="15.0dp" />
+
+    <Button
+        android:id="@+id/btnCreateCategory"
+        android:layout_width="match_parent"
+        android:layout_height="50.0dp"
+        android:backgroundTint="#1565c0"
+        android:text="Add Category"
+        android:textColor="#ffffff"
+        android:textStyle="bold" />
+</LinearLayout>

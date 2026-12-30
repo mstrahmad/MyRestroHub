@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#f5f6f8">
+
+    <androidx.appcompat.widget.Toolbar
+        android:id="@+id/toolbarStaff"
+        android:layout_width="match_parent"
+        android:layout_height="?actionBarSize"
+        android:background="#1565c0"
+        app:title="Manage Staff"
+        app:titleTextColor="#ffffff" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_below="@id/toolbarStaff">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardRiderPairing"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_margin="16.0dp"
+                app:cardBackgroundColor="#e3f2fd"
+                app:cardCornerRadius="12.0dp"
+                app:cardElevation="3.0dp"
+                app:strokeColor="#bbdefb"
+                app:strokeWidth="1.0dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="16.0dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="12.0dp"
+                            android:text="🛵"
+                            android:textSize="28.0sp" />
+
+                        <LinearLayout
+                            android:layout_width="0.0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1.0"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="SmartBite Delivery Riders"
+                                android:textColor="#0d47a1"
+                                android:textSize="16.0sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2.0dp"
+                                android:text="Pair delivery riders via QR Code"
+                                android:textColor="#1e88e5"
+                                android:textSize="12.0sp" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnShowRiderQr"
+                        android:layout_width="match_parent"
+                        android:layout_height="48.0dp"
+                        android:layout_marginTop="12.0dp"
+                        android:text="📱 PAIR DELIVERY RIDER (SHOW QR)"
+                        android:textColor="#ffffff"
+                        android:textSize="13.0sp"
+                        android:textStyle="bold"
+                        app:backgroundTint="#1976d2"
+                        app:cornerRadius="8.0dp" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingStart="16.0dp"
+                android:paddingEnd="16.0dp"
+                android:text="STAFF MEMBERS (POS)"
+                android:textColor="#757575"
+                android:textSize="12.0sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:id="@+id/staffContainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16.0dp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12.0dp"
+                android:paddingStart="16.0dp"
+                android:paddingEnd="16.0dp"
+                android:text="ATTACHED DELIVERY RIDERS (SMARTBITE)"
+                android:textColor="#757575"
+                android:textSize="12.0sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:id="@+id/ridersContainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16.0dp" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="80.0dp" />
+        </LinearLayout>
+    </ScrollView>
+
+    <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+        android:id="@+id/fabAddStaff"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignParentEnd="true"
+        android:layout_alignParentBottom="true"
+        android:layout_margin="20.0dp"
+        android:text="+ ADD STAFF"
+        android:textColor="#ffffff"
+        app:backgroundTint="#4caf50" />
+</RelativeLayout>

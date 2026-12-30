@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginHorizontal="12.0dp"
+    android:layout_marginVertical="6.0dp"
+    app:cardBackgroundColor="#ffffff"
+    app:cardCornerRadius="10.0dp"
+    app:cardElevation="3.0dp">
+
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:padding="12.0dp">
+
+        <TextView
+            android:id="@+id/tvHistInvoiceNo"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="INV-001"
+            android:textColor="#1565c0"
+            android:textSize="14.0sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvHistDate"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_alignParentEnd="true"
+            android:text="05 Mar 2026"
+            android:textColor="#757575"
+            android:textSize="12.0sp" />
+
+        <TextView
+            android:id="@+id/tvHistCustomer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_below="@id/tvHistInvoiceNo"
+            android:layout_marginTop="6.0dp"
+            android:text="Grahak: Walk-in"
+            android:textColor="#212121"
+            android:textSize="16.0sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvHistAmount"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_below="@id/tvHistCustomer"
+            android:layout_marginTop="6.0dp"
+            android:text="₹ 288.00"
+            android:textColor="#388e3c"
+            android:textSize="18.0sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvHistType"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_below="@id/tvHistCustomer"
+            android:layout_marginStart="10.0dp"
+            android:layout_marginTop="8.0dp"
+            android:layout_toEndOf="@id/tvHistAmount"
+            android:background="#fce4ec"
+            android:paddingHorizontal="6.0dp"
+            android:paddingVertical="2.0dp"
+            android:text="CASH"
+            android:textColor="#d32f2f"
+            android:textSize="12.0sp"
+            android:textStyle="bold" />
+
+        <ImageButton
+            android:id="@+id/btnShareHistBill"
+            android:layout_width="40.0dp"
+            android:layout_height="40.0dp"
+            android:layout_below="@id/tvHistDate"
+            android:layout_alignParentEnd="true"
+            android:layout_marginTop="10.0dp"
+            android:background="?selectableItemBackgroundBorderless"
+            android:contentDescription="Share"
+            android:src="@android:drawable/ic_menu_share"
+            app:tint="#1565c0" />
+    </RelativeLayout>
+</androidx.cardview.widget.CardView>

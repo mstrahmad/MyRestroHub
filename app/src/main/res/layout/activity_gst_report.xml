@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#f3f4f6"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="?actionBarSize"
+        android:background="#1565c0"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="16.0dp">
+
+        <ImageButton
+            android:id="@+id/btnBackGst"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="?selectableItemBackgroundBorderless"
+            android:contentDescription="Back"
+            android:src="@android:drawable/ic_menu_revert"
+            app:tint="#ffffff" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="16.0dp"
+            android:text="GSTR-1 Report (Excel/PDF)"
+            android:textColor="#ffffff"
+            android:textSize="20.0sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:padding="20.0dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20.0dp"
+                android:layout_marginBottom="10.0dp"
+                android:text="📊"
+                android:textSize="60.0sp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8.0dp"
+                android:text="Export Sales &amp; GST Return Data"
+                android:textColor="#1e293b"
+                android:textSize="22.0sp"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/btnDownloadGstReport"
+                android:layout_width="match_parent"
+                android:layout_height="60.0dp"
+                android:layout_marginTop="30.0dp"
+                android:backgroundTint="#2e7d32"
+                android:text="📥 EXPORT GST REPORT PDF"
+                android:textColor="#ffffff"
+                android:textSize="16.0sp"
+                android:textStyle="bold"
+                app:cornerRadius="12.0dp" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

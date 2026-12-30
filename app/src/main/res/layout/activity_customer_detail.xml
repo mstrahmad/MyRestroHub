@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/rootCustomerDetail"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#f4f7fc">
+
+    <LinearLayout
+        android:id="@+id/topBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="#1565c0"
+        android:elevation="8.0dp"
+        android:gravity="center_vertical"
+        android:minHeight="60.0dp"
+        android:orientation="horizontal"
+        android:paddingHorizontal="16.0dp"
+        android:paddingVertical="12.0dp">
+
+        <TextView
+            android:id="@+id/tvDetailName"
+            android:layout_width="0.0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1.0"
+            android:letterSpacing="0.02"
+            android:text="Customer Name"
+            android:textColor="#ffffff"
+            android:textSize="20.0sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <ScrollView
+        android:id="@+id/scrollCustomerDetail"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_above="@id/bottomButtons"
+        android:layout_below="@id/topBar"
+        android:clipToPadding="false"
+        android:paddingBottom="20.0dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardBalanceDetail"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_margin="16.0dp"
+                app:cardBackgroundColor="#ffffff"
+                app:cardCornerRadius="20.0dp"
+                app:cardElevation="10.0dp"
+                app:strokeColor="#e0e0e0"
+                app:strokeWidth="1.0dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:padding="20.0dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:letterSpacing="0.1"
+                        android:text="CURRENT BALANCE"
+                        android:textColor="#757575"
+                        android:textSize="12.0sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvDetailBalance"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4.0dp"
+                        android:text="₹ 0.00"
+                        android:textColor="#212121"
+                        android:textSize="32.0sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2.0dp"
+                        android:text="Net Settlement Pending"
+                        android:textColor="#9e9e9e"
+                        android:textSize="12.0sp" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="20.0dp"
+                android:layout_marginBottom="8.0dp"
+                android:letterSpacing="0.1"
+                android:text="RECENT TRANSACTIONS"
+                android:textColor="#757575"
+                android:textSize="12.0sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:id="@+id/transactionsContainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingHorizontal="16.0dp" />
+        </LinearLayout>
+    </ScrollView>
+
+    <LinearLayout
+        android:id="@+id/bottomButtons"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_alignParentBottom="true"
+        android:background="#ffffff"
+        android:elevation="16.0dp"
+        android:orientation="horizontal"
+        android:padding="12.0dp"
+        android:weightSum="2.0">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnYouGave"
+            android:layout_width="0.0dp"
+            android:layout_height="60.0dp"
+            android:layout_marginEnd="6.0dp"
+            android:layout_weight="1.0"
+            android:text="YOU GAVE (-)"
+            android:textColor="#ffffff"
+            android:textStyle="bold"
+            app:backgroundTint="#d32f2f"
+            app:cornerRadius="12.0dp"
+            app:elevation="4.0dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnYouGot"
+            android:layout_width="0.0dp"
+            android:layout_height="60.0dp"
+            android:layout_marginStart="6.0dp"
+            android:layout_weight="1.0"
+            android:text="YOU GOT (+)"
+            android:textColor="#ffffff"
+            android:textStyle="bold"
+            app:backgroundTint="#388e3c"
+            app:cornerRadius="12.0dp"
+            app:elevation="4.0dp" />
+    </LinearLayout>
+</RelativeLayout>

@@ -1,0 +1,253 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#eef2f7"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20.0dp">
+
+        <TextView
+            android:id="@+id/tvWorkerFormTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Add Worker"
+            android:textColor="#263645"
+            android:textSize="28.0sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvWorkerCode"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2.0dp"
+            android:text="New local worker"
+            android:textColor="#607d8b"
+            android:textSize="14.0sp"
+            android:textStyle="bold" />
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16.0dp"
+            app:cardBackgroundColor="#ffffff"
+            app:cardCornerRadius="8.0dp"
+            app:cardElevation="2.0dp"
+            app:strokeColor="#e2e8f0"
+            app:strokeWidth="1.0dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="14.0dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Personal Details"
+                    android:textColor="#263645"
+                    android:textSize="17.0sp"
+                    android:textStyle="bold" />
+
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12.0dp"
+                    android:hint="Worker Full Name">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/etWorkerName"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="textPersonName" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10.0dp"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                        android:layout_width="0.0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="8.0dp"
+                        android:layout_weight="1.0"
+                        android:hint="Mobile">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/etWorkerPhone"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:inputType="phone"
+                            android:maxLength="10" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                        android:layout_width="0.0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1.0"
+                        android:hint="Alt Mobile">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/etAltPhone"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:inputType="phone"
+                            android:maxLength="10" />
+                    </com.google.android.material.textfield.TextInputLayout>
+                </LinearLayout>
+
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10.0dp"
+                    android:hint="Address">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/etWorkerAddress"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="textMultiLine"
+                        android:minLines="2" />
+                </com.google.android.material.textfield.TextInputLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12.0dp"
+            app:cardBackgroundColor="#ffffff"
+            app:cardCornerRadius="8.0dp"
+            app:cardElevation="2.0dp"
+            app:strokeColor="#e2e8f0"
+            app:strokeWidth="1.0dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="14.0dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Job &amp; Salary"
+                    android:textColor="#263645"
+                    android:textSize="17.0sp"
+                    android:textStyle="bold" />
+
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12.0dp"
+                    android:hint="Designation (e.g., Waiter, Chef, Manager)">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/etDesignation"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="textCapWords" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12.0dp"
+                    android:text="Salary Type"
+                    android:textColor="#607d8b"
+                    android:textSize="13.0sp"
+                    android:textStyle="bold" />
+
+                <Spinner
+                    android:id="@+id/spinnerSalaryType"
+                    android:layout_width="match_parent"
+                    android:layout_height="52.0dp"
+                    android:layout_marginTop="4.0dp"
+                    android:background="#eef2f7"
+                    android:paddingHorizontal="12.0dp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10.0dp"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                        android:layout_width="0.0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="8.0dp"
+                        android:layout_weight="1.0"
+                        android:hint="Daily Rate (₹)">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/etDailyRate"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:inputType="numberDecimal" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                        android:layout_width="0.0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1.0"
+                        android:hint="Monthly Salary (₹)">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/etMonthlySalary"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:inputType="numberDecimal" />
+                    </com.google.android.material.textfield.TextInputLayout>
+                </LinearLayout>
+
+                <com.google.android.material.switchmaterial.SwitchMaterial
+                    android:id="@+id/switchWorkerActive"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14.0dp"
+                    android:checked="true"
+                    android:text="Worker is Active"
+                    android:textColor="#263645"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnSaveWorker"
+            android:layout_width="match_parent"
+            android:layout_height="56.0dp"
+            android:layout_marginTop="14.0dp"
+            android:text="SAVE LOCAL WORKER"
+            android:textStyle="bold"
+            app:cornerRadius="8.0dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnDeleteWorker"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="56.0dp"
+            android:layout_marginTop="10.0dp"
+            android:layout_marginBottom="20.0dp"
+            android:text="DELETE WORKER"
+            android:textColor="#d32f2f"
+            android:textStyle="bold"
+            android:visibility="gone"
+            app:cornerRadius="8.0dp"
+            app:strokeColor="#d32f2f" />
+    </LinearLayout>
+</ScrollView>

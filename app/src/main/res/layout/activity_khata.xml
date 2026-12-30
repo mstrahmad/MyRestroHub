@@ -1,0 +1,334 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/rootKhata"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#f5f7fb">
+
+    <LinearLayout
+        android:id="@+id/topBarKhata"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="#1565c0"
+        android:elevation="6.0dp"
+        android:gravity="center_vertical"
+        android:minHeight="68.0dp"
+        android:orientation="horizontal"
+        android:paddingHorizontal="16.0dp"
+        android:paddingVertical="12.0dp">
+
+        <ImageView
+            android:id="@+id/btnBackKhata"
+            android:layout_width="42.0dp"
+            android:layout_height="42.0dp"
+            android:background="?selectableItemBackgroundBorderless"
+            android:contentDescription="Back"
+            android:padding="8.0dp"
+            android:src="@android:drawable/ic_menu_revert"
+            app:tint="#ffffff" />
+
+        <LinearLayout
+            android:layout_width="0.0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8.0dp"
+            android:layout_weight="1.0"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Ledger"
+                android:textColor="#ffffff"
+                android:textSize="22.0sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Customer accounts &amp; outstanding balances"
+                android:textColor="#cfe3ff"
+                android:textSize="12.0sp" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <ScrollView
+        android:id="@+id/scrollKhata"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_below="@id/topBarKhata"
+        android:clipToPadding="false"
+        android:paddingBottom="96.0dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingBottom="16.0dp">
+
+            <LinearLayout
+                android:id="@+id/ledgerModeTabs"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="16.0dp"
+                android:layout_marginTop="14.0dp"
+                android:layout_marginBottom="2.0dp"
+                android:orientation="horizontal"
+                android:weightSum="2.0">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnCustomerTab"
+                    android:layout_width="0.0dp"
+                    android:layout_height="48.0dp"
+                    android:layout_marginEnd="5.0dp"
+                    android:layout_weight="1.0"
+                    android:text="Customers"
+                    android:textAllCaps="false"
+                    android:textColor="#ffffff"
+                    android:textStyle="bold"
+                    app:backgroundTint="#1565c0"
+                    app:cornerRadius="14.0dp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnSupplierTab"
+                    android:layout_width="0.0dp"
+                    android:layout_height="48.0dp"
+                    android:layout_marginStart="5.0dp"
+                    android:layout_weight="1.0"
+                    android:text="Suppliers"
+                    android:textAllCaps="false"
+                    android:textColor="#ffffff"
+                    android:textStyle="bold"
+                    app:backgroundTint="#e65100"
+                    app:cornerRadius="14.0dp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:padding="16.0dp"
+                android:weightSum="2.0">
+
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="0.0dp"
+                    android:layout_height="112.0dp"
+                    android:layout_marginEnd="6.0dp"
+                    android:layout_weight="1.0"
+                    app:cardBackgroundColor="#fff7f7"
+                    app:cardCornerRadius="18.0dp"
+                    app:cardElevation="2.0dp"
+                    app:strokeColor="#ffd6d6"
+                    app:strokeWidth="1.0dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:orientation="vertical"
+                        android:padding="14.0dp">
+
+                        <TextView
+                            android:id="@+id/tvGiveLabel"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:letterSpacing="0.08"
+                            android:text="PAYABLES"
+                            android:textColor="#b3261e"
+                            android:textSize="11.0sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tvTotalGive"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8.0dp"
+                            android:text="₹ 0"
+                            android:textColor="#d32f2f"
+                            android:textSize="25.0sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tvGiveHint"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="You need to pay"
+                            android:textColor="#8a6b6b"
+                            android:textSize="11.0sp" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="0.0dp"
+                    android:layout_height="112.0dp"
+                    android:layout_marginStart="6.0dp"
+                    android:layout_weight="1.0"
+                    app:cardBackgroundColor="#f3fbf5"
+                    app:cardCornerRadius="18.0dp"
+                    app:cardElevation="2.0dp"
+                    app:strokeColor="#cbebd2"
+                    app:strokeWidth="1.0dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:orientation="vertical"
+                        android:padding="14.0dp">
+
+                        <TextView
+                            android:id="@+id/tvTotalGet"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8.0dp"
+                            android:text="₹ 0"
+                            android:textColor="#388e3c"
+                            android:textSize="25.0sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tvGetLabel"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:letterSpacing="0.08"
+                            android:text="RECEIVABLES"
+                            android:textColor="#1b7a36"
+                            android:textSize="11.0sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tvGetHint"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Customers need to pay"
+                            android:textColor="#5d7a63"
+                            android:textSize="11.0sp" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+            </LinearLayout>
+
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="16.0dp"
+                android:layout_marginBottom="14.0dp"
+                app:cardCornerRadius="18.0dp"
+                app:cardElevation="2.0dp"
+                app:strokeColor="#e3e8f0"
+                app:strokeWidth="1.0dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="6.0dp">
+
+                    <EditText
+                        android:id="@+id/etSearchCustomer"
+                        android:layout_width="0.0dp"
+                        android:layout_height="52.0dp"
+                        android:layout_weight="1.0"
+                        android:background="@null"
+                        android:hint="Search by name or phone"
+                        android:imeOptions="actionSearch"
+                        android:inputType="text"
+                        android:paddingHorizontal="12.0dp"
+                        android:singleLine="true"
+                        android:textSize="15.0sp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnSearch"
+                        android:layout_width="104.0dp"
+                        android:layout_height="48.0dp"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:minWidth="0.0dp"
+                        android:paddingHorizontal="4.0dp"
+                        android:text="Search"
+                        android:textAllCaps="false"
+                        android:textStyle="bold"
+                        app:backgroundTint="#1565c0"
+                        app:cornerRadius="14.0dp" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:paddingHorizontal="20.0dp">
+
+                <TextView
+                    android:id="@+id/tvListTitle"
+                    android:layout_width="0.0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1.0"
+                    android:letterSpacing="0.06"
+                    android:text="ALL CUSTOMERS"
+                    android:textColor="#243b64"
+                    android:textSize="14.0sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvCustomerCount"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="0 customers"
+                    android:textColor="#718096"
+                    android:textSize="12.0sp" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvEmptyCustomers"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_margin="28.0dp"
+                android:gravity="center"
+                android:text="No customers yet. Add your first customer to start tracking balances."
+                android:textColor="#718096"
+                android:textSize="14.0sp"
+                android:visibility="gone" />
+
+            <LinearLayout
+                android:id="@+id/customersContainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingTop="12.0dp" />
+
+            <TextView
+                android:id="@+id/tvEmptySuppliers"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_margin="28.0dp"
+                android:gravity="center"
+                android:text="No suppliers yet. Add your first supplier to track purchases and payments."
+                android:textColor="#718096"
+                android:textSize="14.0sp"
+                android:visibility="gone" />
+
+            <LinearLayout
+                android:id="@+id/suppliersContainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingTop="12.0dp"
+                android:visibility="gone" />
+        </LinearLayout>
+    </ScrollView>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnAddOffline"
+        android:layout_width="wrap_content"
+        android:layout_height="56.0dp"
+        android:layout_alignParentBottom="true"
+        android:layout_centerHorizontal="true"
+        android:layout_marginBottom="24.0dp"
+        android:text="+  Add Customer"
+        android:textAllCaps="false"
+        android:textColor="#ffffff"
+        android:textSize="15.0sp"
+        android:textStyle="bold"
+        app:backgroundTint="#1565c0"
+        app:cornerRadius="28.0dp"
+        app:elevation="8.0dp" />
+</RelativeLayout>

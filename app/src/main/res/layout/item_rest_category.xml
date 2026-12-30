@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingHorizontal="4.0dp"
+    android:paddingVertical="3.0dp">
+
+    <LinearLayout
+        android:id="@+id/llCategoryRoot"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_pos_section_header"
+        android:clickable="true"
+        android:focusable="true"
+        android:foreground="?selectableItemBackground"
+        android:gravity="center"
+        android:minHeight="48.0dp"
+        android:orientation="horizontal"
+        android:paddingHorizontal="6.0dp"
+        android:paddingTop="10.0dp"
+        android:paddingBottom="10.0dp">
+
+        <TextView
+            android:id="@+id/tvCategoryName"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:breakStrategy="simple"
+            android:ellipsize="end"
+            android:gravity="center"
+            android:hyphenationFrequency="none"
+            android:maxLines="2"
+            android:text="Category Name"
+            android:textColor="#424242"
+            android:textSize="12.0sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+</LinearLayout>

@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="#ffffff"
+    android:padding="20.0dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <View
+            android:layout_width="60.0dp"
+            android:layout_height="6.0dp"
+            android:layout_gravity="center"
+            android:layout_marginBottom="20.0dp"
+            android:background="#cbd5e1" />
+
+        <TextView
+            android:id="@+id/tvHeaderTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="10.0dp"
+            android:text="Staff Permissions Setup 🔐"
+            android:textColor="#1a237e"
+            android:textSize="22.0sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvPermissionsSubtitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="20.0dp"
+            android:text="Customize access permissions for staff"
+            android:textColor="#616161"
+            android:textSize="14.0sp" />
+
+        <androidx.appcompat.widget.AppCompatCheckBox
+            android:id="@+id/cbAccessDashboard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8.0dp"
+            android:checked="true"
+            android:text="🏠 Access Dashboard &amp; Live Overview"
+            android:textSize="16.0sp"
+            app:buttonTint="#1565c0" />
+
+        <androidx.appcompat.widget.AppCompatCheckBox
+            android:id="@+id/cbTakeOrder"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8.0dp"
+            android:checked="true"
+            android:text="📝 Take Order &amp; Print KOT"
+            android:textSize="16.0sp"
+            app:buttonTint="#1565c0" />
+
+        <androidx.appcompat.widget.AppCompatCheckBox
+            android:id="@+id/cbKds"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8.0dp"
+            android:checked="true"
+            android:text="🍳 Kitchen Display (KDS)"
+            android:textSize="16.0sp"
+            app:buttonTint="#1565c0" />
+
+        <androidx.appcompat.widget.AppCompatCheckBox
+            android:id="@+id/cbGenerateBill"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8.0dp"
+            android:checked="true"
+            android:text="💰 Generate Final Bill &amp; Payment"
+            android:textSize="16.0sp"
+            app:buttonTint="#1565c0" />
+
+        <androidx.appcompat.widget.AppCompatCheckBox
+            android:id="@+id/cbManageMenu"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8.0dp"
+            android:checked="true"
+            android:text="🍔 Manage Menu &amp; Items"
+            android:textSize="16.0sp"
+            app:buttonTint="#1565c0" />
+
+        <androidx.appcompat.widget.AppCompatCheckBox
+            android:id="@+id/cbManageRooms"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8.0dp"
+            android:checked="true"
+            android:text="🛎️ Room Check-In &amp; Check-Out"
+            android:textSize="16.0sp"
+            app:buttonTint="#1565c0" />
+
+        <androidx.appcompat.widget.AppCompatCheckBox
+            android:id="@+id/cbViewAnalytics"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="20.0dp"
+            android:checked="true"
+            android:text="📊 Sales Reports &amp; Analytics"
+            android:textSize="16.0sp"
+            app:buttonTint="#1565c0" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnUpdatePermissions"
+            android:layout_width="match_parent"
+            android:layout_height="60.0dp"
+            android:text="Save Staff Permissions ✅"
+            android:textColor="#ffffff"
+            android:textSize="16.0sp"
+            android:textStyle="bold"
+            app:backgroundTint="#1a237e"
+            app:cornerRadius="12.0dp" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

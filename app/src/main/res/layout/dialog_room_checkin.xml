@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="#ffffff">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="24.0dp">
+
+        <TextView
+            android:id="@+id/tvCheckInTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Guest Check-In"
+            android:textColor="#1565c0"
+            android:textSize="22.0sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvCheckInRoomInfo"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16.0dp"
+            android:text="Room: 101 (Deluxe AC)"
+            android:textColor="#757575"
+            android:textSize="14.0sp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Guest Full Name *"
+            android:textColor="#424242"
+            android:textSize="12.0sp"
+            android:textStyle="bold" />
+
+        <EditText
+            android:id="@+id/etGuestName"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16.0dp"
+            android:background="@android:drawable/edit_text"
+            android:hint="e.g. Raju Kumar"
+            android:inputType="textPersonName"
+            android:padding="12.0dp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Phone Number *"
+            android:textColor="#424242"
+            android:textSize="12.0sp"
+            android:textStyle="bold" />
+
+        <EditText
+            android:id="@+id/etGuestPhone"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16.0dp"
+            android:background="@android:drawable/edit_text"
+            android:hint="98765XXXXX"
+            android:inputType="phone"
+            android:padding="12.0dp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16.0dp"
+            android:orientation="horizontal"
+            android:weightSum="2.0">
+
+            <LinearLayout
+                android:layout_width="0.0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="8.0dp"
+                android:layout_weight="1.0"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Stay (Days)"
+                    android:textColor="#424242"
+                    android:textSize="12.0sp"
+                    android:textStyle="bold" />
+
+                <EditText
+                    android:id="@+id/etStayDuration"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@android:drawable/edit_text"
+                    android:hint="1"
+                    android:inputType="number"
+                    android:padding="12.0dp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0.0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8.0dp"
+                android:layout_weight="1.0"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Daily Rate (₹)"
+                    android:textColor="#424242"
+                    android:textSize="12.0sp"
+                    android:textStyle="bold" />
+
+                <EditText
+                    android:id="@+id/etRoomRate"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@android:drawable/edit_text"
+                    android:hint="1200"
+                    android:inputType="number"
+                    android:padding="12.0dp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Advance Payment (₹)"
+            android:textColor="#388e3c"
+            android:textSize="12.0sp"
+            android:textStyle="bold" />
+
+        <EditText
+            android:id="@+id/etAdvanceAmount"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="24.0dp"
+            android:background="@android:drawable/edit_text"
+            android:hint="0"
+            android:inputType="numberDecimal"
+            android:padding="12.0dp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="end"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/btnCancelCheckIn"
+                style="?borderlessButtonStyle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Cancel"
+                android:textColor="#757575" />
+
+            <Button
+                android:id="@+id/btnConfirmCheckIn"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12.0dp"
+                android:backgroundTint="#1565c0"
+                android:text="Confirm Check-In"
+                android:textColor="#ffffff"
+                android:textStyle="bold"
+                app:cornerRadius="8.0dp" />
+        </LinearLayout>
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

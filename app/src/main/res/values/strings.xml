@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SmartResto POS</string>
+    <string name="welcome_heading">Smart Khata</string>
+    <string name="choose_language_subtitle">Choose your language • अपनी भाषा चुनें</string>
+    <string name="setup_restaurant_title">Setup Your Restaurant</string>
+    <string name="setup_restaurant_subtitle">Enter your restaurant details to manage orders, billing, and staff seamlessly.</string>
+</resources>

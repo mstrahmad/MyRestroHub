@@ -1,0 +1,361 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginHorizontal="0.0dp"
+    android:layout_marginVertical="8.0dp"
+    app:cardCornerRadius="16.0dp"
+    app:cardElevation="8.0dp">
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="20.0dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="15.0dp"
+                android:text="Bill Payment 🧾"
+                android:textAlignment="center"
+                android:textColor="#1565c0"
+                android:textSize="20.0sp"
+                android:textStyle="bold" />
+
+            <AutoCompleteTextView
+                android:id="@+id/etRestoCustomerName"
+                android:layout_width="match_parent"
+                android:layout_height="50.0dp"
+                android:layout_marginBottom="5.0dp"
+                android:background="@android:drawable/edit_text"
+                android:completionThreshold="1"
+                android:hint="Customer Name (Optional)"
+                android:paddingHorizontal="15.0dp" />
+
+            <EditText
+                android:id="@+id/etRestoCustomerPhone"
+                android:layout_width="match_parent"
+                android:layout_height="50.0dp"
+                android:layout_marginBottom="10.0dp"
+                android:background="@android:drawable/edit_text"
+                android:hint="Mobile Number (Optional)"
+                android:inputType="phone"
+                android:paddingHorizontal="15.0dp" />
+
+            <EditText
+                android:id="@+id/etRestoCustomerAddress"
+                android:layout_width="match_parent"
+                android:layout_height="64.0dp"
+                android:layout_marginBottom="10.0dp"
+                android:background="@android:drawable/edit_text"
+                android:gravity="start|top"
+                android:hint="Customer Address (Delivery)"
+                android:inputType="textCapSentences|textMultiLine"
+                android:padding="15.0dp"
+                android:visibility="gone" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="5.0dp"
+                android:text="Order Summary:"
+                android:textColor="#1565c0"
+                android:textSize="14.0sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:id="@+id/llPayItemsContainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="10.0dp"
+                android:orientation="vertical" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1.0dp"
+                android:layout_marginBottom="10.0dp"
+                android:background="#e0e0e0" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8.0dp"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="0.0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1.0"
+                    android:text="Total Items:"
+                    android:textColor="#757575"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvPayTotalItems"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="0"
+                    android:textColor="#424242"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="15.0dp"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="0.0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1.0"
+                    android:text="Total Amount:"
+                    android:textColor="#757575"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvPayTotalAmount"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="₹ 0.00"
+                    android:textColor="#424242"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/layoutTotalGst"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="10.0dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:orientation="horizontal"
+                android:paddingVertical="5.0dp">
+
+                <TextView
+                    android:layout_width="0.0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1.0"
+                    android:text="Total GST (5%):"
+                    android:textColor="#f57c00"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvPayTotalGst"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="₹ 0.00"
+                    android:textColor="#f57c00"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="15.0dp"
+                android:background="#f5f7fa"
+                android:orientation="vertical"
+                android:padding="8.0dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/tvDiscountLabel"
+                        android:layout_width="0.0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1.0"
+                        android:text="Discount (Flat ₹):"
+                        android:textColor="#757575"
+                        android:textStyle="bold" />
+
+                    <EditText
+                        android:id="@+id/etPayDiscount"
+                        android:layout_width="80.0dp"
+                        android:layout_height="40.0dp"
+                        android:background="@android:drawable/edit_text"
+                        android:gravity="center"
+                        android:inputType="numberDecimal"
+                        android:paddingHorizontal="5.0dp"
+                        android:selectAllOnFocus="true"
+                        android:text="0" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="15.0dp"
+                android:background="#e8f5e9"
+                android:orientation="horizontal"
+                android:padding="10.0dp">
+
+                <TextView
+                    android:layout_width="0.0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1.0"
+                    android:text="Grand Total:"
+                    android:textColor="#2e7d32"
+                    android:textSize="16.0sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvPayGrandTotal"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="₹ 0.00"
+                    android:textColor="#2e7d32"
+                    android:textSize="16.0sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8.0dp"
+                android:text="Payment Mode:"
+                android:textColor="#424242"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:id="@+id/llPaymentModes"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="14.0dp"
+                android:weightSum="4.0">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnPayCash"
+                    android:layout_width="0.0dp"
+                    android:layout_height="48.0dp"
+                    android:layout_marginEnd="3.0dp"
+                    android:layout_weight="1.0"
+                    android:insetTop="0.0dp"
+                    android:insetBottom="0.0dp"
+                    android:minWidth="0.0dp"
+                    android:paddingStart="0.0dp"
+                    android:paddingEnd="0.0dp"
+                    android:text="Cash"
+                    android:textAllCaps="false"
+                    android:textColor="#ffffff"
+                    android:textSize="14.0sp"
+                    android:textStyle="bold"
+                    app:backgroundTint="#2e7d32"
+                    app:cornerRadius="10.0dp"
+                    app:strokeWidth="0.0dp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnPayUpi"
+                    android:layout_width="0.0dp"
+                    android:layout_height="48.0dp"
+                    android:layout_marginHorizontal="2.0dp"
+                    android:layout_weight="1.0"
+                    android:insetTop="0.0dp"
+                    android:insetBottom="0.0dp"
+                    android:minWidth="0.0dp"
+                    android:paddingStart="0.0dp"
+                    android:paddingEnd="0.0dp"
+                    android:text="UPI"
+                    android:textAllCaps="false"
+                    android:textColor="#424242"
+                    android:textSize="14.0sp"
+                    android:textStyle="bold"
+                    app:backgroundTint="#f5f6f8"
+                    app:cornerRadius="10.0dp"
+                    app:strokeColor="#d0d5dd"
+                    app:strokeWidth="1.0dp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnPaySplit"
+                    android:layout_width="0.0dp"
+                    android:layout_height="48.0dp"
+                    android:layout_marginHorizontal="2.0dp"
+                    android:layout_weight="1.0"
+                    android:insetTop="0.0dp"
+                    android:insetBottom="0.0dp"
+                    android:minWidth="0.0dp"
+                    android:paddingStart="0.0dp"
+                    android:paddingEnd="0.0dp"
+                    android:text="Split"
+                    android:textAllCaps="false"
+                    android:textColor="#424242"
+                    android:textSize="14.0sp"
+                    android:textStyle="bold"
+                    app:backgroundTint="#f5f6f8"
+                    app:cornerRadius="10.0dp"
+                    app:strokeColor="#d0d5dd"
+                    app:strokeWidth="1.0dp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnPayUdhar"
+                    android:layout_width="0.0dp"
+                    android:layout_height="48.0dp"
+                    android:layout_marginStart="3.0dp"
+                    android:layout_weight="1.0"
+                    android:insetTop="0.0dp"
+                    android:insetBottom="0.0dp"
+                    android:minWidth="0.0dp"
+                    android:paddingStart="0.0dp"
+                    android:paddingEnd="0.0dp"
+                    android:text="Due"
+                    android:textAllCaps="false"
+                    android:textColor="#424242"
+                    android:textSize="14.0sp"
+                    android:textStyle="bold"
+                    app:backgroundTint="#f5f6f8"
+                    app:cornerRadius="10.0dp"
+                    app:strokeColor="#d0d5dd"
+                    app:strokeWidth="1.0dp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="15.0dp"
+                android:weightSum="2.0">
+
+                <Button
+                    android:id="@+id/btnSharePdf"
+                    android:layout_width="0.0dp"
+                    android:layout_height="55.0dp"
+                    android:layout_marginEnd="5.0dp"
+                    android:layout_weight="1.0"
+                    android:backgroundTint="#ff9800"
+                    android:text="SHARE PDF"
+                    android:textColor="#ffffff"
+                    android:textStyle="bold" />
+
+                <Button
+                    android:id="@+id/btnFinalSaveAndPrint"
+                    android:layout_width="0.0dp"
+                    android:layout_height="55.0dp"
+                    android:layout_marginStart="5.0dp"
+                    android:layout_weight="1.0"
+                    android:backgroundTint="#4caf50"
+                    android:text="SAVE BILL"
+                    android:textColor="#ffffff"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/btnCancelPayment"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:padding="10.0dp"
+                android:text="Cancel"
+                android:textAlignment="center"
+                android:textColor="#757575"
+                android:textStyle="bold" />
+        </LinearLayout>
+    </ScrollView>
+</androidx.cardview.widget.CardView>
