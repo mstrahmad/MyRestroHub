@@ -1,0 +1,11 @@
+server:
+  port: 8085
+
+spring:
+  application:
+    name: smartresto-lan-gateway
+
+gateway:
+  mdns:
+    service-name: smartresto-pos-gateway
+    service-type: _smartresto-pos._tcp.
