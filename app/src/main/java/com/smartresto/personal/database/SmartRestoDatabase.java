@@ -60,7 +60,8 @@ import com.smartresto.personal.database.entity.TableEntity;
                 StaffAttendanceEntity.class,
                 StaffTransactionEntity.class,
                 DeliveryRiderEntity.class,
-                AppSettingsEntity.class
+                AppSettingsEntity.class,
+                com.smartresto.personal.database.entity.SyncQueueEntity.class
         },
         version = 1,
         exportSchema = false
@@ -78,6 +79,7 @@ public abstract class SmartRestoDatabase extends RoomDatabase {
     public abstract InventoryDao inventoryDao();
     public abstract StaffDao staffDao();
     public abstract SettingsDao settingsDao();
+    public abstract com.smartresto.personal.database.dao.SyncDao syncDao();
 
     public static SmartRestoDatabase getInstance(Context context) {
         if (instance == null) {
