@@ -159,6 +159,7 @@ public class StaffRepository {
 
     private synchronized void ensureLoaded(Context context) {
         if (isLoaded) return;
+        com.smartresto.personal.database.JsonToRoomMigrator.migrateIfNecessary(context);
 
         File file = new File(context.getFilesDir(), FILE_NAME);
         if (!file.exists()) {

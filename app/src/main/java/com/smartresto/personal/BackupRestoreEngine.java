@@ -196,6 +196,14 @@ public class BackupRestoreEngine {
                 }
             }
 
+            // Reset Room Migration flag so Room DB re-populates from restored backup
+            context.getSharedPreferences("smartresto_migration_prefs", Context.MODE_PRIVATE)
+                    .edit()
+                    .putBoolean("room_migration_v1_done", false)
+                    .apply();
+
+            com.smartresto.personal.database.JsonToRoomMigrator.migrateIfNecessary(context);
+
             return true;
         } catch (Exception e) {
             Log.e(TAG, "Restore failed, executing automatic safety rollback", e);
