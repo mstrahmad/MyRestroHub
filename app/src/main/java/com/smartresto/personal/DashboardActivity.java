@@ -57,6 +57,7 @@ public class DashboardActivity extends AppCompatActivity implements OrderReposit
         loadDashboardData();
         setupListeners();
 
+        com.smartresto.personal.network.LanSyncEngine.getInstance().initialize(this);
         OrderRepository.getInstance().registerListener(this);
     }
 

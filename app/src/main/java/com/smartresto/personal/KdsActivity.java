@@ -167,6 +167,7 @@ public class KdsActivity extends AppCompatActivity implements OrderRepository.On
             }
 
             OrderRepository.getInstance().updateOrderStatus(KdsActivity.this, order.orderId, nextStatus);
+            com.smartresto.personal.network.LanSyncEngine.getInstance().broadcastKdsStatusChange(KdsActivity.this, order.orderId, nextStatus);
             Toast.makeText(KdsActivity.this, "Order " + order.kotNo + " -> " + nextStatus, Toast.LENGTH_SHORT).show();
         });
 

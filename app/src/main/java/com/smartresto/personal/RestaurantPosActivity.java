@@ -560,7 +560,8 @@ public class RestaurantPosActivity extends AppCompatActivity implements MenuRepo
                 } else if ("🛵 DELIVERY".equalsIgnoreCase(activeTableKey)) {
                     orderType = "DELIVERY";
                 }
-                OrderRepository.getInstance().createOrUpdateKotOrder(RestaurantPosActivity.this, activeTableKey, orderType, getActiveCart());
+                OrderRepository.PosOrder newOrder = OrderRepository.getInstance().createOrUpdateKotOrder(RestaurantPosActivity.this, activeTableKey, orderType, getActiveCart());
+                com.smartresto.personal.network.LanSyncEngine.getInstance().broadcastKotCreated(RestaurantPosActivity.this, newOrder);
 
                 List<OrderRepository.OrderItem> invItems = new ArrayList<>();
                 for (MockRepository.CartItem ci : getActiveCart()) {
