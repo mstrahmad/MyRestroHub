@@ -23,4 +23,5 @@ local.properties
 *.p12
 *.pem
 *.key
+keystore.properties
 google-services.json
