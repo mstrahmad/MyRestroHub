@@ -176,6 +176,13 @@ public class BackupRestoreEngine {
             throw new IllegalArgumentException("Backup belongs to another app: " + appId);
         }
 
+        // Strict 8-file validation
+        for (String expectedFile : REPOSITORY_FILES) {
+            if (!backupFiles.containsKey(expectedFile)) {
+                throw new IllegalArgumentException("Missing mandatory repository file in backup: " + expectedFile);
+            }
+        }
+
         JSONArray filesArray = manifest.optJSONArray("files");
         if (filesArray != null) {
             for (int i = 0; i < filesArray.length(); i++) {
