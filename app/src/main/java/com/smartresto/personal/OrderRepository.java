@@ -367,9 +367,7 @@ public class OrderRepository {
             root.put("invoices", invArray);
 
             File file = new File(context.getFilesDir(), FILE_NAME);
-            try (FileOutputStream fos = new FileOutputStream(file)) {
-                fos.write(root.toString().getBytes(StandardCharsets.UTF_8));
-            }
+            AtomicFileUtil.writeString(file, root.toString());
         } catch (Exception e) {
             Log.e(TAG, "Error saving order_store.json", e);
         }

@@ -170,9 +170,7 @@ public class MenuRepository {
             root.put("items", itemArray);
 
             File file = new File(context.getFilesDir(), FILE_NAME);
-            try (FileOutputStream fos = new FileOutputStream(file)) {
-                fos.write(root.toString().getBytes(StandardCharsets.UTF_8));
-            }
+            AtomicFileUtil.writeString(file, root.toString());
         } catch (Exception e) {
             Log.e(TAG, "Error saving menu_store.json", e);
         }

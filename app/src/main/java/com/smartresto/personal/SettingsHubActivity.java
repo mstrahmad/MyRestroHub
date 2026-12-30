@@ -40,6 +40,11 @@ public class SettingsHubActivity extends AppCompatActivity {
         cardPrinterSettings = findViewById(R.id.cardPrinterSettings);
         cardMenuQr = findViewById(R.id.cardMenuQr);
         cardSubscription = findViewById(R.id.cardSubscription);
+        MaterialCardView cardBackupRestore = findViewById(R.id.cardBackupRestore);
+
+        if (cardBackupRestore != null) {
+            cardBackupRestore.setOnClickListener(v -> startActivity(new Intent(this, BackupRestoreActivity.class)));
+        }
     }
 
     private void setupToolbar() {
