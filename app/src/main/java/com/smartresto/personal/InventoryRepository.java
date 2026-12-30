@@ -3,13 +3,13 @@ package com.smartresto.personal;
 import android.content.Context;
 import android.util.Log;
 
-import org.json.JSONArray;
-import org.json.JSONObject;
+import com.smartresto.personal.database.JsonToRoomMigrator;
+import com.smartresto.personal.database.SmartRestoDatabase;
+import com.smartresto.personal.database.entity.PurchaseItemEntity;
+import com.smartresto.personal.database.entity.PurchaseRecordEntity;
+import com.smartresto.personal.database.entity.RawMaterialEntity;
+import com.smartresto.personal.database.entity.StockLogEntity;
 
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
-import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
@@ -20,7 +20,6 @@ import java.util.UUID;
 public class InventoryRepository {
 
     private static final String TAG = "InventoryRepository";
-    private static final String FILE_NAME = "inventory_store.json";
 
     public interface OnInventoryChangeListener {
         void onInventoryChanged();
@@ -172,189 +171,60 @@ public class InventoryRepository {
 
     private synchronized void ensureLoaded(Context context) {
         if (isLoaded) return;
-        com.smartresto.personal.database.JsonToRoomMigrator.migrateIfNecessary(context);
+        JsonToRoomMigrator.migrateIfNecessary(context);
 
-        File file = new File(context.getFilesDir(), FILE_NAME);
-        if (!file.exists()) {
-            loadDefaults(context);
-            saveToFile(context);
-            isLoaded = true;
-            return;
+        SmartRestoDatabase db = SmartRestoDatabase.getInstance(context);
+
+        materials.clear();
+        List<RawMaterialEntity> matEntities = db.inventoryDao().getAllRawMaterials();
+        for (RawMaterialEntity me : matEntities) {
+            materials.add(new RawMaterialItem(me.id, me.name, me.category, me.unit, me.quantity, me.lowLimit, me.costPerUnit));
         }
 
-        try (FileInputStream fis = new FileInputStream(file)) {
-            byte[] buffer = new byte[(int) file.length()];
-            int read = fis.read(buffer);
-            if (read > 0) {
-                String jsonStr = new String(buffer, StandardCharsets.UTF_8);
-                JSONObject root = new JSONObject(jsonStr);
+        stockLogs.clear();
+        List<StockLogEntity> logEntities = db.inventoryDao().getAllStockLogs();
+        for (StockLogEntity le : logEntities) {
+            stockLogs.add(new StockLog(le.id, le.materialId, le.materialName, le.dateStr, le.operationType, le.quantityChange, le.currentQtyAfter, le.remark));
+        }
 
-                materials.clear();
-                JSONArray matArray = root.optJSONArray("materials");
-                if (matArray != null) {
-                    for (int i = 0; i < matArray.length(); i++) {
-                        JSONObject obj = matArray.getJSONObject(i);
-                        materials.add(new RawMaterialItem(
-                                obj.optString("id", UUID.randomUUID().toString()),
-                                obj.optString("name", "Material"),
-                                obj.optString("category", "General"),
-                                obj.optString("unit", "pcs"),
-                                obj.optDouble("quantity", 0.0),
-                                obj.optDouble("lowLimit", 5.0),
-                                obj.optDouble("costPerUnit", 0.0)
-                        ));
-                    }
-                }
-
-                stockLogs.clear();
-                JSONArray logArray = root.optJSONArray("stockLogs");
-                if (logArray != null) {
-                    for (int i = 0; i < logArray.length(); i++) {
-                        JSONObject obj = logArray.getJSONObject(i);
-                        stockLogs.add(new StockLog(
-                                obj.optString("id", UUID.randomUUID().toString()),
-                                obj.optString("materialId", ""),
-                                obj.optString("materialName", ""),
-                                obj.optString("dateStr", getTodayDate()),
-                                obj.optString("operationType", "STOCK_IN"),
-                                obj.optDouble("quantityChange", 0.0),
-                                obj.optDouble("currentQtyAfter", 0.0),
-                                obj.optString("remark", "")
-                        ));
-                    }
-                }
-
-                purchaseRecords.clear();
-                JSONArray purArray = root.optJSONArray("purchaseRecords");
-                if (purArray != null) {
-                    for (int i = 0; i < purArray.length(); i++) {
-                        JSONObject purObj = purArray.getJSONObject(i);
-                        List<PurchaseItem> items = new ArrayList<>();
-                        JSONArray itemArray = purObj.optJSONArray("items");
-                        if (itemArray != null) {
-                            for (int j = 0; j < itemArray.length(); j++) {
-                                JSONObject itemObj = itemArray.getJSONObject(j);
-                                items.add(new PurchaseItem(
-                                        itemObj.optString("materialId", ""),
-                                        itemObj.optString("name", ""),
-                                        itemObj.optDouble("quantity", 0.0),
-                                        itemObj.optString("unit", "pcs"),
-                                        itemObj.optDouble("buyRate", 0.0),
-                                        itemObj.optDouble("gstPercent", 0.0)
-                                ));
-                            }
-                        }
-                        purchaseRecords.add(new PurchaseRecord(
-                                purObj.optString("purchaseId", UUID.randomUUID().toString()),
-                                purObj.optString("supplierName", ""),
-                                purObj.optString("billNo", ""),
-                                purObj.optString("dateStr", getTodayDate()),
-                                items,
-                                purObj.optDouble("freight", 0.0),
-                                purObj.optDouble("discount", 0.0),
-                                purObj.optDouble("paidAmount", 0.0),
-                                purObj.optString("paymentMode", "CASH")
-                        ));
-                    }
-                }
+        purchaseRecords.clear();
+        List<PurchaseRecordEntity> purEntities = db.inventoryDao().getAllPurchaseRecords();
+        for (PurchaseRecordEntity pe : purEntities) {
+            List<PurchaseItemEntity> itemEntities = db.inventoryDao().getItemsForPurchase(pe.purchaseId);
+            List<PurchaseItem> pItems = new ArrayList<>();
+            for (PurchaseItemEntity pie : itemEntities) {
+                pItems.add(new PurchaseItem(pie.materialId, pie.name, pie.quantity, pie.unit, pie.buyRate, pie.gstPercent));
             }
-        } catch (Exception e) {
-            Log.e(TAG, "Error loading inventory_store.json, loading defaults", e);
-            loadDefaults(context);
-            saveToFile(context);
+            PurchaseRecord pr = new PurchaseRecord(pe.purchaseId, pe.supplierName, pe.billNo, pe.dateStr, pItems, pe.freight, pe.discount, pe.paidAmount, pe.paymentMode);
+            purchaseRecords.add(pr);
         }
 
         if (materials.isEmpty()) {
             loadDefaults(context);
-            saveToFile(context);
         }
 
         isLoaded = true;
     }
 
     private void loadDefaults(Context context) {
+        SmartRestoDatabase db = SmartRestoDatabase.getInstance(context);
         materials.clear();
-        materials.add(new RawMaterialItem("mat_1", "Paneer (Fresh)", "Dairy", "kg", 15.0, 5.0, 280.0));
-        materials.add(new RawMaterialItem("mat_2", "Basmati Rice", "General", "kg", 50.0, 10.0, 90.0));
-        materials.add(new RawMaterialItem("mat_3", "Amul Butter", "Dairy", "kg", 8.0, 3.0, 480.0));
-        materials.add(new RawMaterialItem("mat_4", "Fresh Milk", "Dairy", "L", 2.0, 5.0, 60.0)); // Low stock!
+        RawMaterialItem m1 = new RawMaterialItem("mat_1", "Paneer (Fresh)", "Dairy", "kg", 15.0, 5.0, 280.0);
+        materials.add(m1);
+        saveMaterialToDb(db, m1);
+
+        RawMaterialItem m2 = new RawMaterialItem("mat_2", "Basmati Rice", "General", "kg", 50.0, 10.0, 90.0);
+        materials.add(m2);
+        saveMaterialToDb(db, m2);
 
         stockLogs.clear();
-        stockLogs.add(new StockLog("log_1", "mat_1", "Paneer (Fresh)", getTodayDate(), "STOCK_IN", 15.0, 15.0, "Initial Stock"));
-
-        purchaseRecords.clear();
+        StockLog l1 = new StockLog("log_1", "mat_1", "Paneer (Fresh)", getTodayDate(), "STOCK_IN", 15.0, 15.0, "Initial Stock");
+        stockLogs.add(l1);
+        db.inventoryDao().insertStockLog(new StockLogEntity(l1.id, l1.materialId, l1.materialName, l1.dateStr, l1.operationType, l1.quantityChange, l1.currentQtyAfter, l1.remark));
     }
 
-    private synchronized void saveToFile(Context context) {
-        try {
-            JSONObject root = new JSONObject();
-
-            JSONArray matArray = new JSONArray();
-            for (RawMaterialItem mat : materials) {
-                JSONObject obj = new JSONObject();
-                obj.put("id", mat.id);
-                obj.put("name", mat.name);
-                obj.put("category", mat.category);
-                obj.put("unit", mat.unit);
-                obj.put("quantity", mat.quantity);
-                obj.put("lowLimit", mat.lowLimit);
-                obj.put("costPerUnit", mat.costPerUnit);
-                matArray.put(obj);
-            }
-            root.put("materials", matArray);
-
-            JSONArray logArray = new JSONArray();
-            for (StockLog log : stockLogs) {
-                JSONObject obj = new JSONObject();
-                obj.put("id", log.id);
-                obj.put("materialId", log.materialId);
-                obj.put("materialName", log.materialName);
-                obj.put("dateStr", log.dateStr);
-                obj.put("operationType", log.operationType);
-                obj.put("quantityChange", log.quantityChange);
-                obj.put("currentQtyAfter", log.currentQtyAfter);
-                obj.put("remark", log.remark);
-                logArray.put(obj);
-            }
-            root.put("stockLogs", logArray);
-
-            JSONArray purArray = new JSONArray();
-            for (PurchaseRecord pur : purchaseRecords) {
-                JSONObject obj = new JSONObject();
-                obj.put("purchaseId", pur.purchaseId);
-                obj.put("supplierName", pur.supplierName);
-                obj.put("billNo", pur.billNo);
-                obj.put("dateStr", pur.dateStr);
-                obj.put("subtotal", pur.subtotal);
-                obj.put("freight", pur.freight);
-                obj.put("discount", pur.discount);
-                obj.put("grandTotal", pur.grandTotal);
-                obj.put("paidAmount", pur.paidAmount);
-                obj.put("dueAmount", pur.dueAmount);
-                obj.put("paymentMode", pur.paymentMode);
-
-                JSONArray itemArray = new JSONArray();
-                for (PurchaseItem item : pur.items) {
-                    JSONObject itemObj = new JSONObject();
-                    itemObj.put("materialId", item.materialId);
-                    itemObj.put("name", item.name);
-                    itemObj.put("quantity", item.quantity);
-                    itemObj.put("unit", item.unit);
-                    itemObj.put("buyRate", item.buyRate);
-                    itemObj.put("gstPercent", item.gstPercent);
-                    itemArray.put(itemObj);
-                }
-                obj.put("items", itemArray);
-
-                purArray.put(obj);
-            }
-            root.put("purchaseRecords", purArray);
-
-            File file = new File(context.getFilesDir(), FILE_NAME);
-            AtomicFileUtil.writeString(file, root.toString());
-        } catch (Exception e) {
-            Log.e(TAG, "Error saving inventory_store.json", e);
-        }
+    private void saveMaterialToDb(SmartRestoDatabase db, RawMaterialItem mat) {
+        db.inventoryDao().insertRawMaterial(new RawMaterialEntity(mat.id, mat.name, mat.category, mat.unit, mat.quantity, mat.lowLimit, mat.costPerUnit));
     }
 
     public synchronized List<RawMaterialItem> getAllMaterials(Context context) {
@@ -383,7 +253,7 @@ public class InventoryRepository {
                 }
             }
         }
-        saveToFile(context);
+        saveMaterialToDb(SmartRestoDatabase.getInstance(context), item);
         notifyListeners();
     }
 
@@ -396,9 +266,12 @@ public class InventoryRepository {
         if (mat.quantity < 0) mat.quantity = 0;
 
         String opType = changeQty >= 0 ? "STOCK_IN" : "STOCK_OUT";
-        stockLogs.add(0, new StockLog(null, materialId, mat.name, getTodayDate(), opType, changeQty, mat.quantity, remark));
+        StockLog log = new StockLog(null, materialId, mat.name, getTodayDate(), opType, changeQty, mat.quantity, remark);
+        stockLogs.add(0, log);
 
-        saveToFile(context);
+        SmartRestoDatabase db = SmartRestoDatabase.getInstance(context);
+        saveMaterialToDb(db, mat);
+        db.inventoryDao().insertStockLog(new StockLogEntity(log.id, log.materialId, log.materialName, log.dateStr, log.operationType, log.quantityChange, log.currentQtyAfter, log.remark));
         notifyListeners();
     }
 
@@ -406,18 +279,27 @@ public class InventoryRepository {
         ensureLoaded(context);
         purchaseRecords.add(0, record);
 
+        SmartRestoDatabase db = SmartRestoDatabase.getInstance(context);
+        db.inventoryDao().insertPurchaseRecord(new PurchaseRecordEntity(record.purchaseId, record.supplierName, record.billNo, record.dateStr, record.subtotal, record.freight, record.discount, record.grandTotal, record.paidAmount, record.dueAmount, record.paymentMode));
+
+        List<PurchaseItemEntity> pItemEntities = new ArrayList<>();
         for (PurchaseItem pi : record.items) {
+            pItemEntities.add(new PurchaseItemEntity(UUID.randomUUID().toString(), record.purchaseId, pi.materialId, pi.name, pi.quantity, pi.unit, pi.buyRate, pi.gstPercent, pi.lineTotal));
+
             RawMaterialItem mat = getMaterialById(context, pi.materialId);
             if (mat != null) {
                 mat.quantity += pi.quantity;
                 mat.costPerUnit = pi.buyRate;
-                stockLogs.add(0, new StockLog(null, mat.id, mat.name, record.dateStr, "PURCHASE", pi.quantity, mat.quantity, "Purchase Bill #" + record.billNo));
+                saveMaterialToDb(db, mat);
+
+                StockLog log = new StockLog(null, mat.id, mat.name, record.dateStr, "PURCHASE", pi.quantity, mat.quantity, "Purchase Bill #" + record.billNo);
+                stockLogs.add(0, log);
+                db.inventoryDao().insertStockLog(new StockLogEntity(log.id, log.materialId, log.materialName, log.dateStr, log.operationType, log.quantityChange, log.currentQtyAfter, log.remark));
             }
         }
+        db.inventoryDao().insertPurchaseItems(pItemEntities);
 
-        // Integrate with FinanceRepository
         if (record.dueAmount > 0) {
-            // Find/create supplier in FinanceRepository and record GAVE credit entry
             List<FinanceRepository.LedgerParty> suppliers = FinanceRepository.getInstance().getParties(context, "SUPPLIER");
             FinanceRepository.LedgerParty target = null;
             for (FinanceRepository.LedgerParty s : suppliers) {
@@ -437,13 +319,14 @@ public class InventoryRepository {
             FinanceRepository.getInstance().addCashbookEntry(context, "CASH_OUT", record.paidAmount, record.paymentMode, "Purchase", "Purchase Bill #" + record.billNo + " (" + record.supplierName + ")");
         }
 
-        saveToFile(context);
         notifyListeners();
     }
 
     public synchronized void deductStockForPosBill(Context context, List<OrderRepository.OrderItem> orderItems) {
         ensureLoaded(context);
         if (orderItems == null) return;
+
+        SmartRestoDatabase db = SmartRestoDatabase.getInstance(context);
 
         for (OrderRepository.OrderItem oi : orderItems) {
             for (RawMaterialItem mat : materials) {
@@ -452,12 +335,16 @@ public class InventoryRepository {
                     double changeQty = -oi.quantity;
                     mat.quantity += changeQty;
                     if (mat.quantity < 0) mat.quantity = 0;
-                    stockLogs.add(0, new StockLog(null, mat.id, mat.name, getTodayDate(), "POS_DEDUCTION", changeQty, mat.quantity, "Deducted for POS order: " + oi.name));
+
+                    saveMaterialToDb(db, mat);
+
+                    StockLog log = new StockLog(null, mat.id, mat.name, getTodayDate(), "POS_DEDUCTION", changeQty, mat.quantity, "Deducted for POS order: " + oi.name);
+                    stockLogs.add(0, log);
+                    db.inventoryDao().insertStockLog(new StockLogEntity(log.id, log.materialId, log.materialName, log.dateStr, log.operationType, log.quantityChange, log.currentQtyAfter, log.remark));
                     break;
                 }
             }
         }
-        saveToFile(context);
         notifyListeners();
     }
 }

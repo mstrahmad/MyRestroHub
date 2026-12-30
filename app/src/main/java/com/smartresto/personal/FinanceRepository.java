@@ -3,13 +3,13 @@ package com.smartresto.personal;
 import android.content.Context;
 import android.util.Log;
 
-import org.json.JSONArray;
-import org.json.JSONObject;
+import com.smartresto.personal.database.JsonToRoomMigrator;
+import com.smartresto.personal.database.SmartRestoDatabase;
+import com.smartresto.personal.database.entity.CashbookEntryEntity;
+import com.smartresto.personal.database.entity.CustomerEntity;
+import com.smartresto.personal.database.entity.ExpenseEntity;
+import com.smartresto.personal.database.entity.LedgerTransactionEntity;
 
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
-import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
@@ -20,7 +20,6 @@ import java.util.UUID;
 public class FinanceRepository {
 
     private static final String TAG = "FinanceRepository";
-    private static final String FILE_NAME = "finance_store.json";
 
     public interface OnFinanceChangeListener {
         void onFinanceChanged();
@@ -151,194 +150,77 @@ public class FinanceRepository {
 
     private synchronized void ensureLoaded(Context context) {
         if (isLoaded) return;
-        com.smartresto.personal.database.JsonToRoomMigrator.migrateIfNecessary(context);
+        JsonToRoomMigrator.migrateIfNecessary(context);
 
-        File file = new File(context.getFilesDir(), FILE_NAME);
-        if (!file.exists()) {
-            loadDefaults(context);
-            saveToFile(context);
-            isLoaded = true;
-            return;
+        SmartRestoDatabase db = SmartRestoDatabase.getInstance(context);
+
+        parties.clear();
+        List<CustomerEntity> partyEntities = db.financeDao().getAllParties();
+        for (CustomerEntity ce : partyEntities) {
+            LedgerParty party = new LedgerParty(ce.id, ce.name, ce.phone, ce.partyType, ce.openingBalance);
+            party.currentBalance = ce.currentBalance;
+            party.address = ce.address;
+            party.email = ce.email;
+            party.notes = ce.notes;
+            parties.add(party);
         }
 
-        try (FileInputStream fis = new FileInputStream(file)) {
-            byte[] buffer = new byte[(int) file.length()];
-            int read = fis.read(buffer);
-            if (read > 0) {
-                String jsonStr = new String(buffer, StandardCharsets.UTF_8);
-                JSONObject root = new JSONObject(jsonStr);
-
-                parties.clear();
-                JSONArray partiesArray = root.optJSONArray("parties");
-                if (partiesArray != null) {
-                    for (int i = 0; i < partiesArray.length(); i++) {
-                        JSONObject obj = partiesArray.getJSONObject(i);
-                        LedgerParty party = new LedgerParty(
-                                obj.optString("id", UUID.randomUUID().toString()),
-                                obj.optString("name", "Customer"),
-                                obj.optString("phone", ""),
-                                obj.optString("partyType", "CUSTOMER"),
-                                obj.optDouble("openingBalance", 0.0)
-                        );
-                        party.currentBalance = obj.optDouble("currentBalance", 0.0);
-                        party.address = obj.optString("address", "");
-                        party.email = obj.optString("email", "");
-                        party.notes = obj.optString("notes", "");
-                        parties.add(party);
-                    }
-                }
-
-                transactions.clear();
-                JSONArray transArray = root.optJSONArray("transactions");
-                if (transArray != null) {
-                    for (int i = 0; i < transArray.length(); i++) {
-                        JSONObject obj = transArray.getJSONObject(i);
-                        transactions.add(new LedgerTransaction(
-                                obj.optString("id", UUID.randomUUID().toString()),
-                                obj.optString("partyId", ""),
-                                obj.optString("dateStr", getTodayDate()),
-                                obj.optString("type", "GAVE"),
-                                obj.optDouble("amount", 0.0),
-                                obj.optString("note", "")
-                        ));
-                    }
-                }
-
-                cashbookEntries.clear();
-                JSONArray cbArray = root.optJSONArray("cashbookEntries");
-                if (cbArray != null) {
-                    for (int i = 0; i < cbArray.length(); i++) {
-                        JSONObject obj = cbArray.getJSONObject(i);
-                        cashbookEntries.add(new CashbookEntry(
-                                obj.optString("id", UUID.randomUUID().toString()),
-                                obj.optString("dateStr", getTodayDate()),
-                                obj.optString("type", "CASH_IN"),
-                                obj.optDouble("amount", 0.0),
-                                obj.optString("paymentMode", "CASH"),
-                                obj.optString("category", "General"),
-                                obj.optString("note", "")
-                        ));
-                    }
-                }
-
-                expenses.clear();
-                JSONArray expArray = root.optJSONArray("expenses");
-                if (expArray != null) {
-                    for (int i = 0; i < expArray.length(); i++) {
-                        JSONObject obj = expArray.getJSONObject(i);
-                        expenses.add(new ExpenseEntry(
-                                obj.optString("id", UUID.randomUUID().toString()),
-                                obj.optString("dateStr", getTodayDate()),
-                                obj.optString("category", "Other"),
-                                obj.optDouble("amount", 0.0),
-                                obj.optString("paymentMode", "CASH"),
-                                obj.optString("note", "")
-                        ));
-                    }
-                }
+        transactions.clear();
+        for (LedgerParty p : parties) {
+            List<LedgerTransactionEntity> transEntities = db.financeDao().getTransactionsForParty(p.id);
+            for (LedgerTransactionEntity te : transEntities) {
+                transactions.add(new LedgerTransaction(te.id, te.partyId, te.dateStr, te.type, te.amount, te.note));
             }
-        } catch (Exception e) {
-            Log.e(TAG, "Error reading finance_store.json, resetting defaults", e);
-            loadDefaults(context);
-            saveToFile(context);
+        }
+
+        cashbookEntries.clear();
+        List<CashbookEntryEntity> cbEntities = db.financeDao().getAllCashbookEntries();
+        for (CashbookEntryEntity cbe : cbEntities) {
+            cashbookEntries.add(new CashbookEntry(cbe.id, cbe.dateStr, cbe.type, cbe.amount, cbe.paymentMode, cbe.category, cbe.note));
+        }
+
+        expenses.clear();
+        List<ExpenseEntity> expEntities = db.financeDao().getAllExpenses();
+        for (ExpenseEntity ee : expEntities) {
+            expenses.add(new ExpenseEntry(ee.id, ee.dateStr, ee.category, ee.amount, ee.paymentMode, ee.note));
         }
 
         if (parties.isEmpty()) {
             loadDefaults(context);
-            saveToFile(context);
         }
 
         isLoaded = true;
     }
 
     private void loadDefaults(Context context) {
+        SmartRestoDatabase db = SmartRestoDatabase.getInstance(context);
         parties.clear();
         LedgerParty p1 = new LedgerParty("party_1", "Amit Kumar", "9876543210", "CUSTOMER", 0.0);
-        p1.currentBalance = 1200.0; // Customer owes ₹1200
+        p1.currentBalance = 1200.0;
         parties.add(p1);
+        savePartyToDb(db, p1);
 
         LedgerParty p2 = new LedgerParty("party_2", "Suresh Dairy Supplier", "9988776655", "SUPPLIER", 0.0);
-        p2.currentBalance = 3500.0; // We owe supplier ₹3500
+        p2.currentBalance = 3500.0;
         parties.add(p2);
+        savePartyToDb(db, p2);
 
         transactions.clear();
-        transactions.add(new LedgerTransaction("trans_1", "party_1", getTodayDate(), "GAVE", 1200.0, "Dine-In Bill #INV-1021"));
-        transactions.add(new LedgerTransaction("trans_2", "party_2", getTodayDate(), "GAVE", 3500.0, "Milk & Paneer Supply"));
+        LedgerTransaction t1 = new LedgerTransaction("trans_1", "party_1", getTodayDate(), "GAVE", 1200.0, "Dine-In Bill #INV-1021");
+        transactions.add(t1);
+        db.financeDao().insertLedgerTransaction(new LedgerTransactionEntity(t1.id, t1.partyId, t1.dateStr, t1.type, t1.amount, t1.note));
 
-        cashbookEntries.clear();
-        cashbookEntries.add(new CashbookEntry("cb_1", getTodayDate(), "CASH_IN", 1500.0, "CASH", "POS Bill", "Order #1001 Cash"));
-        cashbookEntries.add(new CashbookEntry("cb_2", getTodayDate(), "CASH_IN", 850.0, "UPI", "POS Bill", "Order #1002 UPI"));
-        cashbookEntries.add(new CashbookEntry("cb_3", getTodayDate(), "CASH_OUT", 400.0, "CASH", "Expense", "Staff Tea & Snacks"));
-
-        expenses.clear();
-        expenses.add(new ExpenseEntry("exp_1", getTodayDate(), "Staff Tea & Snacks", 400.0, "CASH", "Daily evening tea"));
+        LedgerTransaction t2 = new LedgerTransaction("trans_2", "party_2", getTodayDate(), "GAVE", 3500.0, "Milk & Paneer Supply");
+        transactions.add(t2);
+        db.financeDao().insertLedgerTransaction(new LedgerTransactionEntity(t2.id, t2.partyId, t2.dateStr, t2.type, t2.amount, t2.note));
     }
 
-    private synchronized void saveToFile(Context context) {
-        try {
-            JSONObject root = new JSONObject();
-
-            JSONArray partiesArray = new JSONArray();
-            for (LedgerParty p : parties) {
-                JSONObject obj = new JSONObject();
-                obj.put("id", p.id);
-                obj.put("name", p.name);
-                obj.put("phone", p.phone);
-                obj.put("partyType", p.partyType);
-                obj.put("openingBalance", p.openingBalance);
-                obj.put("currentBalance", p.currentBalance);
-                obj.put("address", p.address);
-                obj.put("email", p.email);
-                obj.put("notes", p.notes);
-                partiesArray.put(obj);
-            }
-            root.put("parties", partiesArray);
-
-            JSONArray transArray = new JSONArray();
-            for (LedgerTransaction t : transactions) {
-                JSONObject obj = new JSONObject();
-                obj.put("id", t.id);
-                obj.put("partyId", t.partyId);
-                obj.put("dateStr", t.dateStr);
-                obj.put("type", t.type);
-                obj.put("amount", t.amount);
-                obj.put("note", t.note);
-                transArray.put(obj);
-            }
-            root.put("transactions", transArray);
-
-            JSONArray cbArray = new JSONArray();
-            for (CashbookEntry cb : cashbookEntries) {
-                JSONObject obj = new JSONObject();
-                obj.put("id", cb.id);
-                obj.put("dateStr", cb.dateStr);
-                obj.put("type", cb.type);
-                obj.put("amount", cb.amount);
-                obj.put("paymentMode", cb.paymentMode);
-                obj.put("category", cb.category);
-                obj.put("note", cb.note);
-                cbArray.put(obj);
-            }
-            root.put("cashbookEntries", cbArray);
-
-            JSONArray expArray = new JSONArray();
-            for (ExpenseEntry e : expenses) {
-                JSONObject obj = new JSONObject();
-                obj.put("id", e.id);
-                obj.put("dateStr", e.dateStr);
-                obj.put("category", e.category);
-                obj.put("amount", e.amount);
-                obj.put("paymentMode", e.paymentMode);
-                obj.put("note", e.note);
-                expArray.put(obj);
-            }
-            root.put("expenses", expArray);
-
-            File file = new File(context.getFilesDir(), FILE_NAME);
-            AtomicFileUtil.writeString(file, root.toString());
-        } catch (Exception e) {
-            Log.e(TAG, "Error saving finance_store.json", e);
-        }
+    private void savePartyToDb(SmartRestoDatabase db, LedgerParty party) {
+        CustomerEntity ce = new CustomerEntity(party.id, party.name, party.phone, party.partyType, party.openingBalance, party.currentBalance);
+        ce.address = party.address;
+        ce.email = party.email;
+        ce.notes = party.notes;
+        db.financeDao().insertParty(ce);
     }
 
     public synchronized List<LedgerParty> getParties(Context context, String partyType) {
@@ -373,7 +255,7 @@ public class FinanceRepository {
                 }
             }
         }
-        saveToFile(context);
+        savePartyToDb(SmartRestoDatabase.getInstance(context), party);
         notifyListeners();
     }
 
@@ -393,7 +275,8 @@ public class FinanceRepository {
         LedgerParty party = getPartyById(context, partyId);
         if (party == null) return;
 
-        transactions.add(0, new LedgerTransaction(null, partyId, getTodayDate(), type, amount, note));
+        LedgerTransaction t = new LedgerTransaction(null, partyId, getTodayDate(), type, amount, note);
+        transactions.add(0, t);
 
         if ("GAVE".equalsIgnoreCase(type)) {
             party.currentBalance += amount;
@@ -401,7 +284,9 @@ public class FinanceRepository {
             party.currentBalance -= amount;
         }
 
-        saveToFile(context);
+        SmartRestoDatabase db = SmartRestoDatabase.getInstance(context);
+        db.financeDao().insertLedgerTransaction(new LedgerTransactionEntity(t.id, t.partyId, t.dateStr, t.type, t.amount, t.note));
+        savePartyToDb(db, party);
         notifyListeners();
     }
 
@@ -412,8 +297,10 @@ public class FinanceRepository {
 
     public synchronized void addCashbookEntry(Context context, String type, double amount, String paymentMode, String category, String note) {
         ensureLoaded(context);
-        cashbookEntries.add(0, new CashbookEntry(null, getTodayDate(), type, amount, paymentMode, category, note));
-        saveToFile(context);
+        CashbookEntry cb = new CashbookEntry(null, getTodayDate(), type, amount, paymentMode, category, note);
+        cashbookEntries.add(0, cb);
+
+        SmartRestoDatabase.getInstance(context).financeDao().insertCashbookEntry(new CashbookEntryEntity(cb.id, cb.dateStr, cb.type, cb.amount, cb.paymentMode, cb.category, cb.note));
         notifyListeners();
     }
 
@@ -429,18 +316,20 @@ public class FinanceRepository {
         }
         expenses.add(0, expense);
 
-        // Also add corresponding CASH_OUT entry in cashbook
-        cashbookEntries.add(0, new CashbookEntry(null, expense.dateStr, "CASH_OUT", expense.amount, expense.paymentMode, "Expense", expense.category + ": " + expense.note));
+        SmartRestoDatabase db = SmartRestoDatabase.getInstance(context);
+        db.financeDao().insertExpense(new ExpenseEntity(expense.id, expense.dateStr, expense.category, expense.amount, expense.paymentMode, expense.note));
 
-        saveToFile(context);
+        addCashbookEntry(context, "CASH_OUT", expense.amount, expense.paymentMode, "Expense", expense.category + ": " + expense.note);
         notifyListeners();
     }
 
     public synchronized void deleteExpense(Context context, String expenseId) {
         ensureLoaded(context);
-        expenses.removeIf(e -> e.id.equals(expenseId));
-        saveToFile(context);
-        notifyListeners();
+        boolean removed = expenses.removeIf(e -> e.id.equals(expenseId));
+        if (removed) {
+            SmartRestoDatabase.getInstance(context).financeDao().deleteExpenseById(expenseId);
+            notifyListeners();
+        }
     }
 
     public synchronized void recordPosBillCheckout(Context context, String customerName, String customerPhone, double amount, String paymentMode, String invoiceNo) {
@@ -450,7 +339,6 @@ public class FinanceRepository {
         } else if ("UPI".equalsIgnoreCase(paymentMode)) {
             addCashbookEntry(context, "CASH_IN", amount, "UPI", "POS Bill", "POS Bill " + invoiceNo);
         } else if ("UDHAR".equalsIgnoreCase(paymentMode) || "DUE".equalsIgnoreCase(paymentMode)) {
-            // Find or create customer
             LedgerParty target = null;
             for (LedgerParty p : parties) {
                 if ("CUSTOMER".equalsIgnoreCase(p.partyType) && p.name.equalsIgnoreCase(customerName)) {
@@ -460,7 +348,7 @@ public class FinanceRepository {
             }
             if (target == null) {
                 target = new LedgerParty(null, customerName != null && !customerName.isEmpty() ? customerName : "Walk-in Customer", customerPhone, "CUSTOMER", 0.0);
-                parties.add(0, target);
+                addOrUpdateParty(context, target);
             }
             addLedgerTransaction(context, target.id, "GAVE", amount, "Due Bill " + invoiceNo);
         }

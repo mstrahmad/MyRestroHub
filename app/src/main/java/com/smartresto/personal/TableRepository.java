@@ -3,21 +3,16 @@ package com.smartresto.personal;
 import android.content.Context;
 import android.util.Log;
 
-import org.json.JSONArray;
-import org.json.JSONObject;
+import com.smartresto.personal.database.JsonToRoomMigrator;
+import com.smartresto.personal.database.SmartRestoDatabase;
+import com.smartresto.personal.database.entity.TableEntity;
 
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
 
 public class TableRepository {
 
     private static final String TAG = "TableRepository";
-    private static final String FILE_NAME = "table_store.json";
 
     public interface OnTableChangeListener {
         void onTablesChanged();
@@ -27,7 +22,7 @@ public class TableRepository {
         public String id;
         public String tableName;
         public int capacity;
-        public String status; // AVAILABLE, RUNNING, BILL_PENDING, RESERVED, CLEANING
+        public String status; // AVAILABLE, RUNNING, OCCUPIED
 
         public TableItem(String id, String tableName, int capacity, String status) {
             this.id = id;
@@ -75,77 +70,35 @@ public class TableRepository {
 
     private synchronized void ensureLoaded(Context context) {
         if (isLoaded) return;
-        com.smartresto.personal.database.JsonToRoomMigrator.migrateIfNecessary(context);
+        JsonToRoomMigrator.migrateIfNecessary(context);
 
-        File file = new File(context.getFilesDir(), FILE_NAME);
-        if (!file.exists()) {
-            loadDefaults(context);
-            saveToFile(context);
-            isLoaded = true;
-            return;
-        }
+        SmartRestoDatabase db = SmartRestoDatabase.getInstance(context);
 
-        try (FileInputStream fis = new FileInputStream(file)) {
-            byte[] buffer = new byte[(int) file.length()];
-            int read = fis.read(buffer);
-            if (read > 0) {
-                String jsonStr = new String(buffer, StandardCharsets.UTF_8);
-                JSONObject root = new JSONObject(jsonStr);
-
-                tables.clear();
-                JSONArray array = root.optJSONArray("tables");
-                if (array != null) {
-                    for (int i = 0; i < array.length(); i++) {
-                        JSONObject obj = array.getJSONObject(i);
-                        tables.add(new TableItem(
-                                obj.optString("id", UUID.randomUUID().toString()),
-                                obj.optString("tableName", "Table 1"),
-                                obj.optInt("capacity", 4),
-                                obj.optString("status", "AVAILABLE")
-                        ));
-                    }
-                }
-            }
-        } catch (Exception e) {
-            Log.e(TAG, "Error loading table_store.json, resetting to defaults", e);
-            loadDefaults(context);
-            saveToFile(context);
+        tables.clear();
+        List<TableEntity> tableEntities = db.roomTableDao().getAllTables();
+        for (TableEntity te : tableEntities) {
+            tables.add(new TableItem(te.id, te.tableName, te.capacity, te.status));
         }
 
         if (tables.isEmpty()) {
             loadDefaults(context);
-            saveToFile(context);
         }
 
         isLoaded = true;
     }
 
     private void loadDefaults(Context context) {
+        SmartRestoDatabase db = SmartRestoDatabase.getInstance(context);
         tables.clear();
-        for (int i = 1; i <= 9; i++) {
-            tables.add(new TableItem("table_" + i, "Table " + i, i % 2 == 0 ? 6 : 4, "AVAILABLE"));
-        }
-    }
+        tables.add(new TableItem("t1", "Table 1", 4, "RUNNING"));
+        tables.add(new TableItem("t2", "Table 2", 2, "AVAILABLE"));
+        tables.add(new TableItem("t3", "Table 3", 6, "RUNNING"));
+        tables.add(new TableItem("t4", "Table 4", 4, "AVAILABLE"));
+        tables.add(new TableItem("t5", "Table 5", 8, "AVAILABLE"));
+        tables.add(new TableItem("t6", "Table 6", 4, "AVAILABLE"));
 
-    private synchronized void saveToFile(Context context) {
-        try {
-            JSONObject root = new JSONObject();
-            JSONArray array = new JSONArray();
-
-            for (TableItem item : tables) {
-                JSONObject obj = new JSONObject();
-                obj.put("id", item.id);
-                obj.put("tableName", item.tableName);
-                obj.put("capacity", item.capacity);
-                obj.put("status", item.status);
-                array.put(obj);
-            }
-            root.put("tables", array);
-
-            File file = new File(context.getFilesDir(), FILE_NAME);
-            AtomicFileUtil.writeString(file, root.toString());
-        } catch (Exception e) {
-            Log.e(TAG, "Error saving table_store.json", e);
+        for (TableItem t : tables) {
+            db.roomTableDao().insertTable(new TableEntity(t.id, t.tableName, t.capacity, t.status));
         }
     }
 
@@ -162,25 +115,12 @@ public class TableRepository {
                 return;
             }
         }
-        tables.add(new TableItem("table_" + System.currentTimeMillis(), name.trim(), capacity, "AVAILABLE"));
-        saveToFile(context);
+        String id = "table_" + System.currentTimeMillis();
+        TableItem newTable = new TableItem(id, name.trim(), capacity, "AVAILABLE");
+        tables.add(newTable);
+
+        SmartRestoDatabase.getInstance(context).roomTableDao().insertTable(new TableEntity(newTable.id, newTable.tableName, newTable.capacity, newTable.status));
         notifyListeners();
-    }
-
-    public synchronized boolean deleteTable(Context context, String tableName) {
-        ensureLoaded(context);
-        // Check if table has active order in OrderRepository
-        OrderRepository.PosOrder activeOrder = OrderRepository.getInstance().getOrderForTable(context, tableName);
-        if (activeOrder != null) {
-            return false; // Prevent deleting table with active order!
-        }
-
-        boolean removed = tables.removeIf(item -> item.tableName.equalsIgnoreCase(tableName));
-        if (removed) {
-            saveToFile(context);
-            notifyListeners();
-        }
-        return removed;
     }
 
     public synchronized void updateTableStatus(Context context, String tableName, String newStatus) {
@@ -188,10 +128,25 @@ public class TableRepository {
         for (TableItem item : tables) {
             if (item.tableName.equalsIgnoreCase(tableName)) {
                 item.status = newStatus;
-                saveToFile(context);
+                SmartRestoDatabase.getInstance(context).roomTableDao().insertTable(new TableEntity(item.id, item.tableName, item.capacity, item.status));
                 notifyListeners();
                 break;
             }
         }
+    }
+
+    public synchronized boolean deleteTable(Context context, String tableId) {
+        ensureLoaded(context);
+        for (TableItem item : tables) {
+            if (item.id.equals(tableId) && "RUNNING".equalsIgnoreCase(item.status)) {
+                return false; // Cannot delete table with active order
+            }
+        }
+        boolean removed = tables.removeIf(t -> t.id.equals(tableId));
+        if (removed) {
+            SmartRestoDatabase.getInstance(context).roomTableDao().deleteTableById(tableId);
+            notifyListeners();
+        }
+        return removed;
     }
 }

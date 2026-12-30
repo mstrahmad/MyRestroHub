@@ -3,21 +3,23 @@ package com.smartresto.personal;
 import android.content.Context;
 import android.util.Log;
 
-import org.json.JSONArray;
-import org.json.JSONObject;
+import com.smartresto.personal.database.JsonToRoomMigrator;
+import com.smartresto.personal.database.SmartRestoDatabase;
+import com.smartresto.personal.database.entity.DeliveryRiderEntity;
+import com.smartresto.personal.database.entity.StaffAttendanceEntity;
+import com.smartresto.personal.database.entity.StaffMemberEntity;
+import com.smartresto.personal.database.entity.StaffTransactionEntity;
 
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
-import java.nio.charset.StandardCharsets;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 
 public class StaffRepository {
 
     private static final String TAG = "StaffRepository";
-    private static final String FILE_NAME = "staff_store.json";
 
     public interface OnStaffChangeListener {
         void onStaffChanged();
@@ -27,58 +29,63 @@ public class StaffRepository {
         public String id;
         public String name;
         public String phone;
-        public String fatherName;
+        public String role; // Waiter, Chef, Manager, Cashier, Delivery Boy
+        public String designation; // Alias for role
+        public double monthlySalary;
+        public double dailyRate; // Alias for salary calculation
         public String altPhone;
         public String address;
-        public String designation; // Waiter, Head Chef, Manager, Cashier
-        public String department;
-        public String joiningDate;
-        public String salaryType; // Monthly, Daily, Hourly
-        public double dailyRate;
-        public double monthlySalary;
+        public String salaryType = "Monthly";
+        public String pinCode;
         public boolean isActive;
 
-        // Permissions
-        public boolean canAccessDashboard = true;
-        public boolean canTakeOrder = true;
-        public boolean canUseKds = true;
-        public boolean canGenerateBill = true;
-        public boolean canManageMenu = true;
-        public boolean canManageRooms = true;
-        public boolean canViewAnalytics = true;
+        // Granular permissions
+        public boolean canAccessDashboard;
+        public boolean canTakeOrder;
+        public boolean canUseKds;
+        public boolean canGenerateBill;
+        public boolean canManageMenu;
+        public boolean canManageRooms;
+        public boolean canViewAnalytics;
 
-        public StaffMember(String id, String name, String phone, String designation, double dailyRate) {
+        public StaffMember(String id, String name, String phone, String role, double monthlySalary) {
             this.id = id != null ? id : UUID.randomUUID().toString();
             this.name = name;
-            this.phone = phone;
-            this.fatherName = "";
+            this.phone = phone != null ? phone : "";
+            this.role = role != null ? role : "Waiter";
+            this.designation = this.role;
+            this.monthlySalary = monthlySalary;
+            this.dailyRate = monthlySalary > 0 ? monthlySalary / 30.0 : 500.0;
             this.altPhone = "";
             this.address = "";
-            this.designation = designation != null ? designation : "Waiter";
-            this.department = "Restaurant";
-            this.joiningDate = "2026-01-01";
-            this.salaryType = "Daily";
-            this.dailyRate = dailyRate;
-            this.monthlySalary = dailyRate * 30;
+            this.pinCode = "1234";
             this.isActive = true;
+
+            this.canAccessDashboard = true;
+            this.canTakeOrder = true;
+            this.canUseKds = true;
+            this.canGenerateBill = false;
+            this.canManageMenu = false;
+            this.canManageRooms = false;
+            this.canViewAnalytics = false;
         }
     }
 
     public static class AttendanceRecord {
         public String id;
         public String staffId;
-        public String dateStr; // yyyy-MM-dd
+        public String dateStr;
         public String status; // PRESENT, HALF_DAY, ABSENT
-        public String checkInTime;
-        public String checkOutTime;
+        public String checkInTime = "09:00 AM";
+        public String checkOutTime = "06:00 PM";
 
-        public AttendanceRecord(String id, String staffId, String dateStr, String status, String checkInTime, String checkOutTime) {
+        public AttendanceRecord(String id, String staffId, String dateStr, String status) {
             this.id = id != null ? id : UUID.randomUUID().toString();
             this.staffId = staffId;
-            this.dateStr = dateStr;
-            this.status = status;
-            this.checkInTime = checkInTime;
-            this.checkOutTime = checkOutTime;
+            this.dateStr = dateStr != null ? dateStr : getTodayDate();
+            this.status = status != null ? status : "PRESENT";
+            this.checkInTime = "09:00 AM";
+            this.checkOutTime = "06:00 PM";
         }
     }
 
@@ -86,15 +93,15 @@ public class StaffRepository {
         public String id;
         public String staffId;
         public String dateStr;
-        public String type; // SALARY, ADVANCE, BONUS, DEDUCTION
+        public String type; // ADVANCE, SALARY_PAYMENT, BONUS, PENALTY
         public double amount;
         public String note;
 
         public StaffTransaction(String id, String staffId, String dateStr, String type, double amount, String note) {
             this.id = id != null ? id : UUID.randomUUID().toString();
             this.staffId = staffId;
-            this.dateStr = dateStr;
-            this.type = type;
+            this.dateStr = dateStr != null ? dateStr : getTodayDate();
+            this.type = type != null ? type : "ADVANCE";
             this.amount = amount;
             this.note = note != null ? note : "";
         }
@@ -108,19 +115,19 @@ public class StaffRepository {
         public double cashInHand;
         public boolean isOnline;
 
-        public DeliveryRider(String id, String name, String phone, double payPerOrder, double cashInHand) {
+        public DeliveryRider(String id, String name, String phone, double payPerOrder) {
             this.id = id != null ? id : UUID.randomUUID().toString();
             this.name = name;
-            this.phone = phone;
+            this.phone = phone != null ? phone : "";
             this.payPerOrder = payPerOrder;
-            this.cashInHand = cashInHand;
+            this.cashInHand = 0.0;
             this.isOnline = true;
         }
     }
 
     private static StaffRepository instance;
     private final List<OnStaffChangeListener> listeners = new ArrayList<>();
-    private final List<StaffMember> staffMembers = new ArrayList<>();
+    private final List<StaffMember> staffList = new ArrayList<>();
     private final List<AttendanceRecord> attendanceRecords = new ArrayList<>();
     private final List<StaffTransaction> transactions = new ArrayList<>();
     private final List<DeliveryRider> riders = new ArrayList<>();
@@ -157,264 +164,187 @@ public class StaffRepository {
         }
     }
 
+    private static String getTodayDate() {
+        return new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(new Date());
+    }
+
     private synchronized void ensureLoaded(Context context) {
         if (isLoaded) return;
-        com.smartresto.personal.database.JsonToRoomMigrator.migrateIfNecessary(context);
+        JsonToRoomMigrator.migrateIfNecessary(context);
 
-        File file = new File(context.getFilesDir(), FILE_NAME);
-        if (!file.exists()) {
-            loadDefaults(context);
-            saveToFile(context);
-            isLoaded = true;
-            return;
+        SmartRestoDatabase db = SmartRestoDatabase.getInstance(context);
+
+        staffList.clear();
+        List<StaffMemberEntity> staffEntities = db.staffDao().getAllStaffMembers();
+        for (StaffMemberEntity se : staffEntities) {
+            StaffMember sm = new StaffMember(se.id, se.name, se.phone, se.role, se.monthlySalary);
+            sm.pinCode = se.pinCode;
+            sm.isActive = se.isActive;
+            sm.canAccessDashboard = se.canAccessDashboard;
+            sm.canTakeOrder = se.canTakeOrder;
+            sm.canUseKds = se.canUseKds;
+            sm.canGenerateBill = se.canGenerateBill;
+            sm.canManageMenu = se.canManageMenu;
+            sm.canManageRooms = se.canManageRooms;
+            sm.canViewAnalytics = se.canViewAnalytics;
+            staffList.add(sm);
         }
 
-        try (FileInputStream fis = new FileInputStream(file)) {
-            byte[] buffer = new byte[(int) file.length()];
-            int read = fis.read(buffer);
-            if (read > 0) {
-                String jsonStr = new String(buffer, StandardCharsets.UTF_8);
-                JSONObject root = new JSONObject(jsonStr);
-
-                staffMembers.clear();
-                JSONArray staffArray = root.optJSONArray("staffMembers");
-                if (staffArray != null) {
-                    for (int i = 0; i < staffArray.length(); i++) {
-                        JSONObject obj = staffArray.getJSONObject(i);
-                        StaffMember sm = new StaffMember(
-                                obj.optString("id", UUID.randomUUID().toString()),
-                                obj.optString("name", "Staff"),
-                                obj.optString("phone", "9876543210"),
-                                obj.optString("designation", "Waiter"),
-                                obj.optDouble("dailyRate", 500.0)
-                        );
-                        sm.fatherName = obj.optString("fatherName", "");
-                        sm.altPhone = obj.optString("altPhone", "");
-                        sm.address = obj.optString("address", "");
-                        sm.department = obj.optString("department", "Restaurant");
-                        sm.joiningDate = obj.optString("joiningDate", "2026-01-01");
-                        sm.salaryType = obj.optString("salaryType", "Daily");
-                        sm.monthlySalary = obj.optDouble("monthlySalary", 15000.0);
-                        sm.isActive = obj.optBoolean("isActive", true);
-                        sm.canAccessDashboard = obj.optBoolean("canAccessDashboard", true);
-                        sm.canTakeOrder = obj.optBoolean("canTakeOrder", true);
-                        sm.canUseKds = obj.optBoolean("canUseKds", true);
-                        sm.canGenerateBill = obj.optBoolean("canGenerateBill", true);
-                        sm.canManageMenu = obj.optBoolean("canManageMenu", true);
-                        sm.canManageRooms = obj.optBoolean("canManageRooms", true);
-                        sm.canViewAnalytics = obj.optBoolean("canViewAnalytics", true);
-                        staffMembers.add(sm);
-                    }
-                }
-
-                attendanceRecords.clear();
-                JSONArray attArray = root.optJSONArray("attendanceRecords");
-                if (attArray != null) {
-                    for (int i = 0; i < attArray.length(); i++) {
-                        JSONObject obj = attArray.getJSONObject(i);
-                        attendanceRecords.add(new AttendanceRecord(
-                                obj.optString("id", UUID.randomUUID().toString()),
-                                obj.optString("staffId", ""),
-                                obj.optString("dateStr", "2026-09-01"),
-                                obj.optString("status", "PRESENT"),
-                                obj.optString("checkInTime", "10:00 AM"),
-                                obj.optString("checkOutTime", "08:00 PM")
-                        ));
-                    }
-                }
-
-                transactions.clear();
-                JSONArray transArray = root.optJSONArray("transactions");
-                if (transArray != null) {
-                    for (int i = 0; i < transArray.length(); i++) {
-                        JSONObject obj = transArray.getJSONObject(i);
-                        transactions.add(new StaffTransaction(
-                                obj.optString("id", UUID.randomUUID().toString()),
-                                obj.optString("staffId", ""),
-                                obj.optString("dateStr", "2026-09-01"),
-                                obj.optString("type", "ADVANCE"),
-                                obj.optDouble("amount", 0.0),
-                                obj.optString("note", "")
-                        ));
-                    }
-                }
-
-                riders.clear();
-                JSONArray riderArray = root.optJSONArray("riders");
-                if (riderArray != null) {
-                    for (int i = 0; i < riderArray.length(); i++) {
-                        JSONObject obj = riderArray.getJSONObject(i);
-                        riders.add(new DeliveryRider(
-                                obj.optString("id", UUID.randomUUID().toString()),
-                                obj.optString("name", "Delivery Rider"),
-                                obj.optString("phone", "9988776655"),
-                                obj.optDouble("payPerOrder", 35.0),
-                                obj.optDouble("cashInHand", 450.0)
-                        ));
-                    }
-                }
+        attendanceRecords.clear();
+        for (StaffMember sm : staffList) {
+            List<StaffAttendanceEntity> attEntities = db.staffDao().getAttendanceForStaff(sm.id);
+            for (StaffAttendanceEntity ae : attEntities) {
+                attendanceRecords.add(new AttendanceRecord(ae.id, ae.staffId, ae.dateStr, ae.status));
             }
-        } catch (Exception e) {
-            Log.e(TAG, "Error loading staff_store.json, resetting defaults", e);
-            loadDefaults(context);
-            saveToFile(context);
+            List<StaffTransactionEntity> transEntities = db.staffDao().getTransactionsForStaff(sm.id);
+            for (StaffTransactionEntity te : transEntities) {
+                transactions.add(new StaffTransaction(te.id, te.staffId, te.dateStr, te.type, te.amount, te.note));
+            }
         }
 
-        if (staffMembers.isEmpty()) {
+        riders.clear();
+        List<DeliveryRiderEntity> riderEntities = db.staffDao().getAllRiders();
+        for (DeliveryRiderEntity re : riderEntities) {
+            DeliveryRider dr = new DeliveryRider(re.id, re.name, re.phone, re.payPerOrder);
+            dr.cashInHand = re.cashInHand;
+            dr.isOnline = re.isOnline;
+            riders.add(dr);
+        }
+
+        if (staffList.isEmpty()) {
             loadDefaults(context);
-            saveToFile(context);
         }
 
         isLoaded = true;
     }
 
     private void loadDefaults(Context context) {
-        staffMembers.clear();
-        StaffMember s1 = new StaffMember("staff_1", "Rahul Sharma", "9876543210", "Waiter", 500.0);
-        staffMembers.add(s1);
+        SmartRestoDatabase db = SmartRestoDatabase.getInstance(context);
+        staffList.clear();
+        StaffMember s1 = new StaffMember("staff_1", "Ramesh Kumar", "9876511111", "Head Chef", 22000.0);
+        s1.canManageMenu = true;
+        s1.canGenerateBill = true;
+        staffList.add(s1);
+        saveStaffToDb(db, s1);
 
-        StaffMember s2 = new StaffMember("staff_2", "Sunil Kumar", "9876543211", "Head Chef", 800.0);
-        s2.salaryType = "Monthly";
-        s2.monthlySalary = 24000.0;
-        staffMembers.add(s2);
-
-        StaffMember s3 = new StaffMember("staff_3", "Vikram Singh", "9876543212", "Manager", 1000.0);
-        s3.salaryType = "Monthly";
-        s3.monthlySalary = 30000.0;
-        staffMembers.add(s3);
-
-        attendanceRecords.clear();
-        attendanceRecords.add(new AttendanceRecord("att_1", "staff_1", "2026-09-01", "PRESENT", "10:00 AM", "08:00 PM"));
-        attendanceRecords.add(new AttendanceRecord("att_2", "staff_1", "2026-09-02", "PRESENT", "10:15 AM", "08:05 PM"));
-
-        transactions.clear();
-        transactions.add(new StaffTransaction("trans_1", "staff_1", "2026-09-02", "ADVANCE", 500.0, "Festival Advance"));
+        StaffMember s2 = new StaffMember("staff_2", "Sanjay Singh", "9876522222", "Captain / Waiter", 15000.0);
+        staffList.add(s2);
+        saveStaffToDb(db, s2);
 
         riders.clear();
-        riders.add(new DeliveryRider("rider_1", "Ramesh Delivery", "9988776655", 35.0, 450.0));
+        DeliveryRider r1 = new DeliveryRider("rider_1", "Vikram Rider", "9876533333", 30.0);
+        riders.add(r1);
+        db.staffDao().insertRider(new DeliveryRiderEntity(r1.id, r1.name, r1.phone, r1.payPerOrder, r1.cashInHand, r1.isOnline));
     }
 
-    private synchronized void saveToFile(Context context) {
-        try {
-            JSONObject root = new JSONObject();
-
-            JSONArray staffArray = new JSONArray();
-            for (StaffMember sm : staffMembers) {
-                JSONObject obj = new JSONObject();
-                obj.put("id", sm.id);
-                obj.put("name", sm.name);
-                obj.put("phone", sm.phone);
-                obj.put("fatherName", sm.fatherName);
-                obj.put("altPhone", sm.altPhone);
-                obj.put("address", sm.address);
-                obj.put("designation", sm.designation);
-                obj.put("department", sm.department);
-                obj.put("joiningDate", sm.joiningDate);
-                obj.put("salaryType", sm.salaryType);
-                obj.put("dailyRate", sm.dailyRate);
-                obj.put("monthlySalary", sm.monthlySalary);
-                obj.put("isActive", sm.isActive);
-                obj.put("canAccessDashboard", sm.canAccessDashboard);
-                obj.put("canTakeOrder", sm.canTakeOrder);
-                obj.put("canUseKds", sm.canUseKds);
-                obj.put("canGenerateBill", sm.canGenerateBill);
-                obj.put("canManageMenu", sm.canManageMenu);
-                obj.put("canManageRooms", sm.canManageRooms);
-                obj.put("canViewAnalytics", sm.canViewAnalytics);
-                staffArray.put(obj);
-            }
-            root.put("staffMembers", staffArray);
-
-            JSONArray attArray = new JSONArray();
-            for (AttendanceRecord ar : attendanceRecords) {
-                JSONObject obj = new JSONObject();
-                obj.put("id", ar.id);
-                obj.put("staffId", ar.staffId);
-                obj.put("dateStr", ar.dateStr);
-                obj.put("status", ar.status);
-                obj.put("checkInTime", ar.checkInTime);
-                obj.put("checkOutTime", ar.checkOutTime);
-                attArray.put(obj);
-            }
-            root.put("attendanceRecords", attArray);
-
-            JSONArray transArray = new JSONArray();
-            for (StaffTransaction st : transactions) {
-                JSONObject obj = new JSONObject();
-                obj.put("id", st.id);
-                obj.put("staffId", st.staffId);
-                obj.put("dateStr", st.dateStr);
-                obj.put("type", st.type);
-                obj.put("amount", st.amount);
-                obj.put("note", st.note);
-                transArray.put(obj);
-            }
-            root.put("transactions", transArray);
-
-            JSONArray riderArray = new JSONArray();
-            for (DeliveryRider r : riders) {
-                JSONObject obj = new JSONObject();
-                obj.put("id", r.id);
-                obj.put("name", r.name);
-                obj.put("phone", r.phone);
-                obj.put("payPerOrder", r.payPerOrder);
-                obj.put("cashInHand", r.cashInHand);
-                obj.put("isOnline", r.isOnline);
-                riderArray.put(obj);
-            }
-            root.put("riders", riderArray);
-
-            File file = new File(context.getFilesDir(), FILE_NAME);
-            AtomicFileUtil.writeString(file, root.toString());
-        } catch (Exception e) {
-            Log.e(TAG, "Error saving staff_store.json", e);
-        }
+    private void saveStaffToDb(SmartRestoDatabase db, StaffMember sm) {
+        StaffMemberEntity se = new StaffMemberEntity(sm.id, sm.name, sm.phone, sm.role != null ? sm.role : sm.designation, sm.monthlySalary);
+        se.pinCode = sm.pinCode;
+        se.isActive = sm.isActive;
+        se.canAccessDashboard = sm.canAccessDashboard;
+        se.canTakeOrder = sm.canTakeOrder;
+        se.canUseKds = sm.canUseKds;
+        se.canGenerateBill = sm.canGenerateBill;
+        se.canManageMenu = sm.canManageMenu;
+        se.canManageRooms = sm.canManageRooms;
+        se.canViewAnalytics = sm.canViewAnalytics;
+        db.staffDao().insertStaffMember(se);
     }
 
     public synchronized List<StaffMember> getStaffMembers(Context context) {
         ensureLoaded(context);
-        return new ArrayList<>(staffMembers);
+        return new ArrayList<>(staffList);
     }
 
     public synchronized StaffMember getStaffById(Context context, String staffId) {
         ensureLoaded(context);
-        for (StaffMember sm : staffMembers) {
-            if (sm.id.equals(staffId)) {
-                return sm;
-            }
+        for (StaffMember s : staffList) {
+            if (s.id.equals(staffId)) return s;
         }
         return null;
     }
 
-    public synchronized void addStaffMember(Context context, StaffMember sm) {
-        ensureLoaded(context);
-        if (sm.id == null || sm.id.isEmpty()) {
-            sm.id = UUID.randomUUID().toString();
-        }
-        staffMembers.add(0, sm);
-        saveToFile(context);
-        notifyListeners();
+    public synchronized void addStaffMember(Context context, StaffMember member) {
+        addOrUpdateStaffMember(context, member);
     }
 
-    public synchronized void updateStaffMember(Context context, StaffMember updated) {
-        ensureLoaded(context);
-        for (int i = 0; i < staffMembers.size(); i++) {
-            if (staffMembers.get(i).id.equals(updated.id)) {
-                staffMembers.set(i, updated);
-                break;
-            }
-        }
-        saveToFile(context);
-        notifyListeners();
+    public synchronized void updateStaffMember(Context context, StaffMember member) {
+        addOrUpdateStaffMember(context, member);
     }
 
     public synchronized void deleteStaffMember(Context context, String staffId) {
         ensureLoaded(context);
-        boolean removed = staffMembers.removeIf(sm -> sm.id.equals(staffId));
+        boolean removed = staffList.removeIf(s -> s.id.equals(staffId));
         if (removed) {
-            saveToFile(context);
             notifyListeners();
         }
+    }
+
+    public synchronized void addOrUpdateStaffMember(Context context, StaffMember member) {
+        ensureLoaded(context);
+        if (member.designation != null && !member.designation.isEmpty()) {
+            member.role = member.designation;
+        }
+        if (member.dailyRate > 0) {
+            member.monthlySalary = member.dailyRate * 30.0;
+        }
+        if (member.id == null || member.id.isEmpty()) {
+            member.id = UUID.randomUUID().toString();
+            staffList.add(0, member);
+        } else {
+            for (int i = 0; i < staffList.size(); i++) {
+                if (staffList.get(i).id.equals(member.id)) {
+                    staffList.set(i, member);
+                    break;
+                }
+            }
+        }
+        saveStaffToDb(SmartRestoDatabase.getInstance(context), member);
+        notifyListeners();
+    }
+
+    public synchronized void recordAttendance(Context context, String staffId, String dateStr, String status) {
+        logAttendance(context, staffId, dateStr, status);
+    }
+
+    public synchronized void logAttendance(Context context, String staffId, String dateStr, String status) {
+        ensureLoaded(context);
+        AttendanceRecord rec = new AttendanceRecord(null, staffId, dateStr, status);
+        attendanceRecords.add(0, rec);
+
+        SmartRestoDatabase.getInstance(context).staffDao().insertAttendance(new StaffAttendanceEntity(rec.id, rec.staffId, rec.dateStr, rec.status));
+        notifyListeners();
+    }
+
+    public synchronized void recordTransaction(Context context, String staffId, String type, double amount, String note) {
+        addStaffTransaction(context, staffId, type, amount, note);
+    }
+
+    public synchronized void addStaffTransaction(Context context, String staffId, String type, double amount, String note) {
+        ensureLoaded(context);
+        StaffTransaction trans = new StaffTransaction(null, staffId, getTodayDate(), type, amount, note);
+        transactions.add(0, trans);
+
+        SmartRestoDatabase.getInstance(context).staffDao().insertStaffTransaction(new StaffTransactionEntity(trans.id, trans.staffId, trans.dateStr, trans.type, trans.amount, trans.note));
+        notifyListeners();
+    }
+
+    public synchronized List<AttendanceRecord> getAttendanceForStaff(Context context, String staffId) {
+        ensureLoaded(context);
+        List<AttendanceRecord> list = new ArrayList<>();
+        for (AttendanceRecord r : attendanceRecords) {
+            if (r.staffId.equals(staffId)) list.add(r);
+        }
+        return list;
+    }
+
+    public synchronized List<StaffTransaction> getTransactionsForStaff(Context context, String staffId) {
+        ensureLoaded(context);
+        List<StaffTransaction> list = new ArrayList<>();
+        for (StaffTransaction t : transactions) {
+            if (t.staffId.equals(staffId)) list.add(t);
+        }
+        return list;
     }
 
     public synchronized List<DeliveryRider> getRiders(Context context) {
@@ -427,46 +357,26 @@ public class StaffRepository {
         for (DeliveryRider r : riders) {
             if (r.id.equals(riderId)) {
                 r.cashInHand = 0.0;
-                saveToFile(context);
-                notifyListeners();
+                addOrUpdateRider(context, r);
                 break;
             }
         }
     }
 
-    public synchronized List<AttendanceRecord> getAttendanceForStaff(Context context, String staffId) {
+    public synchronized void addOrUpdateRider(Context context, DeliveryRider rider) {
         ensureLoaded(context);
-        List<AttendanceRecord> list = new ArrayList<>();
-        for (AttendanceRecord ar : attendanceRecords) {
-            if (ar.staffId.equals(staffId)) {
-                list.add(ar);
+        if (rider.id == null || rider.id.isEmpty()) {
+            rider.id = UUID.randomUUID().toString();
+            riders.add(0, rider);
+        } else {
+            for (int i = 0; i < riders.size(); i++) {
+                if (riders.get(i).id.equals(rider.id)) {
+                    riders.set(i, rider);
+                    break;
+                }
             }
         }
-        return list;
-    }
-
-    public synchronized void recordAttendance(Context context, String staffId, String dateStr, String status) {
-        ensureLoaded(context);
-        attendanceRecords.add(new AttendanceRecord(null, staffId, dateStr, status, "10:00 AM", "08:00 PM"));
-        saveToFile(context);
-        notifyListeners();
-    }
-
-    public synchronized List<StaffTransaction> getTransactionsForStaff(Context context, String staffId) {
-        ensureLoaded(context);
-        List<StaffTransaction> list = new ArrayList<>();
-        for (StaffTransaction st : transactions) {
-            if (st.staffId.equals(staffId)) {
-                list.add(st);
-            }
-        }
-        return list;
-    }
-
-    public synchronized void recordTransaction(Context context, String staffId, String type, double amount, String note) {
-        ensureLoaded(context);
-        transactions.add(new StaffTransaction(null, staffId, "2026-09-02", type, amount, note));
-        saveToFile(context);
+        SmartRestoDatabase.getInstance(context).staffDao().insertRider(new DeliveryRiderEntity(rider.id, rider.name, rider.phone, rider.payPerOrder, rider.cashInHand, rider.isOnline));
         notifyListeners();
     }
 }

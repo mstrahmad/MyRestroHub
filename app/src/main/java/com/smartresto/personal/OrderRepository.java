@@ -3,13 +3,13 @@ package com.smartresto.personal;
 import android.content.Context;
 import android.util.Log;
 
-import org.json.JSONArray;
-import org.json.JSONObject;
+import com.smartresto.personal.database.JsonToRoomMigrator;
+import com.smartresto.personal.database.SmartRestoDatabase;
+import com.smartresto.personal.database.entity.InvoiceEntity;
+import com.smartresto.personal.database.entity.InvoiceItemEntity;
+import com.smartresto.personal.database.entity.OrderEntity;
+import com.smartresto.personal.database.entity.OrderItemEntity;
 
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
-import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
@@ -20,7 +20,6 @@ import java.util.UUID;
 public class OrderRepository {
 
     private static final String TAG = "OrderRepository";
-    private static final String FILE_NAME = "order_store.json";
 
     public interface OnOrderChangeListener {
         void onOrdersChanged();
@@ -156,122 +155,54 @@ public class OrderRepository {
 
     private synchronized void ensureLoaded(Context context) {
         if (isLoaded) return;
-        com.smartresto.personal.database.JsonToRoomMigrator.migrateIfNecessary(context);
+        JsonToRoomMigrator.migrateIfNecessary(context);
 
-        File file = new File(context.getFilesDir(), FILE_NAME);
-        if (!file.exists()) {
-            loadDefaults(context);
-            saveToFile(context);
-            isLoaded = true;
-            return;
-        }
+        SmartRestoDatabase db = SmartRestoDatabase.getInstance(context);
 
-        try (FileInputStream fis = new FileInputStream(file)) {
-            byte[] buffer = new byte[(int) file.length()];
-            int read = fis.read(buffer);
-            if (read > 0) {
-                String jsonStr = new String(buffer, StandardCharsets.UTF_8);
-                JSONObject root = new JSONObject(jsonStr);
-
-                kotCounter = root.optInt("kotCounter", 101);
-                orders.clear();
-
-                JSONArray orderArray = root.optJSONArray("orders");
-                if (orderArray != null) {
-                    for (int i = 0; i < orderArray.length(); i++) {
-                        JSONObject orderObj = orderArray.getJSONObject(i);
-
-                        List<OrderItem> itemList = new ArrayList<>();
-                        JSONArray itemArray = orderObj.optJSONArray("items");
-                        if (itemArray != null) {
-                            for (int j = 0; j < itemArray.length(); j++) {
-                                JSONObject itemObj = itemArray.getJSONObject(j);
-                                itemList.add(new OrderItem(
-                                        itemObj.optString("itemId", ""),
-                                        itemObj.optString("name", ""),
-                                        itemObj.optInt("quantity", 1),
-                                        itemObj.optDouble("price", 0.0),
-                                        itemObj.optString("note", "")
-                                ));
-                            }
-                        }
-
-                        PosOrder order = new PosOrder(
-                                orderObj.optString("orderId", UUID.randomUUID().toString()),
-                                orderObj.optString("kotNo", "KOT-101"),
-                                orderObj.optString("tableKey", "Table 1"),
-                                orderObj.optString("orderType", "DINE_IN"),
-                                itemList
-                        );
-                        order.serverName = orderObj.optString("serverName", "Server: Staff");
-                        order.status = orderObj.optString("status", "NEW");
-                        order.createdAtMs = orderObj.optLong("createdAtMs", System.currentTimeMillis());
-                        order.updatedAtMs = orderObj.optLong("updatedAtMs", System.currentTimeMillis());
-                        order.completedAtMs = orderObj.optLong("completedAtMs", 0);
-                        order.totalAmount = orderObj.optDouble("totalAmount", 0.0);
-
-                        orders.add(order);
-                    }
-                }
-
-                invoices.clear();
-                JSONArray invArray = root.optJSONArray("invoices");
-                if (invArray != null) {
-                    for (int i = 0; i < invArray.length(); i++) {
-                        JSONObject invObj = invArray.getJSONObject(i);
-                        List<OrderItem> itemList = new ArrayList<>();
-                        JSONArray itemArray = invObj.optJSONArray("items");
-                        if (itemArray != null) {
-                            for (int j = 0; j < itemArray.length(); j++) {
-                                JSONObject itemObj = itemArray.getJSONObject(j);
-                                itemList.add(new OrderItem(
-                                        itemObj.optString("itemId", ""),
-                                        itemObj.optString("name", ""),
-                                        itemObj.optInt("quantity", 1),
-                                        itemObj.optDouble("price", 0.0),
-                                        itemObj.optString("note", "")
-                                ));
-                            }
-                        }
-                        BillInvoice inv = new BillInvoice(
-                                invObj.optString("invoiceNo", "INV-1001"),
-                                invObj.optString("tableKey", "Table 1"),
-                                invObj.optString("orderType", "DINE_IN"),
-                                invObj.optString("customerName", "Walk-in"),
-                                invObj.optString("customerPhone", ""),
-                                itemList,
-                                invObj.optDouble("subtotal", 0.0),
-                                invObj.optDouble("discount", 0.0),
-                                invObj.optDouble("taxGst", 0.0),
-                                invObj.optDouble("grandTotal", 0.0),
-                                invObj.optString("paymentMode", "CASH"),
-                                invObj.optString("paymentStatus", "PAID")
-                        );
-                        inv.timestampMs = invObj.optLong("timestampMs", System.currentTimeMillis());
-                        inv.dateStr = invObj.optString("dateStr", new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(new Date()));
-                        invoices.add(inv);
-                    }
-                }
+        orders.clear();
+        List<OrderEntity> orderEntities = db.orderDao().getAllOrders();
+        for (OrderEntity oe : orderEntities) {
+            List<OrderItemEntity> itemEntities = db.orderDao().getItemsForOrder(oe.orderId);
+            List<OrderItem> itemsList = new ArrayList<>();
+            for (OrderItemEntity ie : itemEntities) {
+                itemsList.add(new OrderItem(ie.itemId, ie.name, ie.quantity, ie.price, ie.note));
             }
-        } catch (Exception e) {
-            Log.e(TAG, "Error loading order_store.json, loading defaults", e);
-            loadDefaults(context);
-            saveToFile(context);
+            PosOrder po = new PosOrder(oe.orderId, oe.kotNo, oe.tableKey, oe.orderType, itemsList);
+            po.serverName = oe.serverName;
+            po.status = oe.status;
+            po.createdAtMs = oe.createdAtMs;
+            po.updatedAtMs = oe.updatedAtMs;
+            po.completedAtMs = oe.completedAtMs;
+            po.totalAmount = oe.totalAmount;
+            orders.add(po);
         }
 
-        if (invoices.isEmpty()) {
+        invoices.clear();
+        List<InvoiceEntity> invEntities = db.invoiceDao().getAllInvoices();
+        for (InvoiceEntity ie : invEntities) {
+            List<InvoiceItemEntity> itemEntities = db.invoiceDao().getItemsForInvoice(ie.invoiceNo);
+            List<OrderItem> itemsList = new ArrayList<>();
+            for (InvoiceItemEntity itemE : itemEntities) {
+                itemsList.add(new OrderItem(itemE.itemId, itemE.name, itemE.quantity, itemE.price, ""));
+            }
+            BillInvoice inv = new BillInvoice(ie.invoiceNo, ie.tableKey, ie.orderType, ie.customerName, ie.customerPhone, itemsList, ie.subtotal, ie.discount, ie.taxGst, ie.grandTotal, ie.paymentMode, ie.paymentStatus);
+            inv.timestampMs = ie.timestampMs;
+            inv.dateStr = ie.dateStr;
+            invoices.add(inv);
+        }
+
+        if (orders.isEmpty() && invoices.isEmpty()) {
             loadDefaults(context);
-            saveToFile(context);
         }
 
         isLoaded = true;
     }
 
     private void loadDefaults(Context context) {
+        SmartRestoDatabase db = SmartRestoDatabase.getInstance(context);
         orders.clear();
         kotCounter = 105;
 
-        // Table 1 - NEW
         List<OrderItem> items1 = new ArrayList<>();
         items1.add(new OrderItem("item_1", "Paneer Butter Masala", 2, 280.0, "Extra Butter"));
         items1.add(new OrderItem("item_10", "Butter Naan", 3, 40.0, ""));
@@ -280,98 +211,44 @@ public class OrderRepository {
         order1.createdAtMs = System.currentTimeMillis() - 180000;
         orders.add(order1);
 
-        // Sample completed bill invoices
-        invoices.clear();
+        saveOrderToDb(db, order1);
 
+        invoices.clear();
         List<OrderItem> invItems1 = new ArrayList<>();
         invItems1.add(new OrderItem("item_1", "Paneer Butter Masala", 1, 280.0, ""));
         invItems1.add(new OrderItem("item_10", "Butter Naan", 2, 40.0, ""));
         BillInvoice inv1 = new BillInvoice("INV-8812", "Table 2", "DINE_IN", "Walk-in Customer", "", invItems1, 360.0, 0.0, 18.0, 378.0, "CASH", "PAID");
         invoices.add(inv1);
 
-        List<OrderItem> invItems2 = new ArrayList<>();
-        invItems2.add(new OrderItem("item_4", "Chicken Dum Biryani", 2, 320.0, ""));
-        invItems2.add(new OrderItem("item_13", "Lassi", 2, 80.0, ""));
-        BillInvoice inv2 = new BillInvoice("INV-8813", "Table 4", "DINE_IN", "Rahul Sharma", "9876543210", invItems2, 800.0, 0.0, 40.0, 840.0, "UPI", "PAID");
-        invoices.add(inv2);
-
-        List<OrderItem> invItems3 = new ArrayList<>();
-        invItems3.add(new OrderItem("item_18", "Veg Cheese Pizza", 2, 250.0, ""));
-        BillInvoice inv3 = new BillInvoice("INV-8814", "Parcel #102", "PARCEL", "Amit Kumar", "9876500000", invItems3, 500.0, 0.0, 25.0, 525.0, "UDHAR", "DUE");
-        invoices.add(inv3);
+        saveInvoiceToDb(db, inv1);
     }
 
-    private synchronized void saveToFile(Context context) {
-        try {
-            JSONObject root = new JSONObject();
-            root.put("kotCounter", kotCounter);
+    private void saveOrderToDb(SmartRestoDatabase db, PosOrder order) {
+        OrderEntity oe = new OrderEntity(order.orderId, order.kotNo, order.tableKey, order.orderType);
+        oe.serverName = order.serverName;
+        oe.status = order.status;
+        oe.createdAtMs = order.createdAtMs;
+        oe.updatedAtMs = order.updatedAtMs;
+        oe.completedAtMs = order.completedAtMs;
+        oe.totalAmount = order.totalAmount;
+        db.orderDao().insertOrder(oe);
 
-            JSONArray orderArray = new JSONArray();
-            for (PosOrder order : orders) {
-                JSONObject orderObj = new JSONObject();
-                orderObj.put("orderId", order.orderId);
-                orderObj.put("kotNo", order.kotNo);
-                orderObj.put("tableKey", order.tableKey);
-                orderObj.put("orderType", order.orderType);
-                orderObj.put("serverName", order.serverName);
-                orderObj.put("status", order.status);
-                orderObj.put("createdAtMs", order.createdAtMs);
-                orderObj.put("updatedAtMs", order.updatedAtMs);
-                orderObj.put("completedAtMs", order.completedAtMs);
-                orderObj.put("totalAmount", order.totalAmount);
-
-                JSONArray itemArray = new JSONArray();
-                for (OrderItem item : order.items) {
-                    JSONObject itemObj = new JSONObject();
-                    itemObj.put("itemId", item.itemId);
-                    itemObj.put("name", item.name);
-                    itemObj.put("quantity", item.quantity);
-                    itemObj.put("price", item.price);
-                    itemObj.put("note", item.note);
-                    itemArray.put(itemObj);
-                }
-                orderObj.put("items", itemArray);
-                orderArray.put(orderObj);
-            }
-            root.put("orders", orderArray);
-
-            JSONArray invArray = new JSONArray();
-            for (BillInvoice inv : invoices) {
-                JSONObject invObj = new JSONObject();
-                invObj.put("invoiceNo", inv.invoiceNo);
-                invObj.put("tableKey", inv.tableKey);
-                invObj.put("orderType", inv.orderType);
-                invObj.put("customerName", inv.customerName);
-                invObj.put("customerPhone", inv.customerPhone);
-                invObj.put("subtotal", inv.subtotal);
-                invObj.put("discount", inv.discount);
-                invObj.put("taxGst", inv.taxGst);
-                invObj.put("grandTotal", inv.grandTotal);
-                invObj.put("paymentMode", inv.paymentMode);
-                invObj.put("paymentStatus", inv.paymentStatus);
-                invObj.put("timestampMs", inv.timestampMs);
-                invObj.put("dateStr", inv.dateStr);
-
-                JSONArray itemArray = new JSONArray();
-                for (OrderItem item : inv.items) {
-                    JSONObject itemObj = new JSONObject();
-                    itemObj.put("itemId", item.itemId);
-                    itemObj.put("name", item.name);
-                    itemObj.put("quantity", item.quantity);
-                    itemObj.put("price", item.price);
-                    itemObj.put("note", item.note);
-                    itemArray.put(itemObj);
-                }
-                invObj.put("items", itemArray);
-                invArray.put(invObj);
-            }
-            root.put("invoices", invArray);
-
-            File file = new File(context.getFilesDir(), FILE_NAME);
-            AtomicFileUtil.writeString(file, root.toString());
-        } catch (Exception e) {
-            Log.e(TAG, "Error saving order_store.json", e);
+        List<OrderItemEntity> orderItems = new ArrayList<>();
+        for (OrderItem oi : order.items) {
+            orderItems.add(new OrderItemEntity(UUID.randomUUID().toString(), order.orderId, oi.itemId, oi.name, oi.quantity, oi.price, oi.note));
         }
+        db.orderDao().insertOrderItems(orderItems);
+    }
+
+    private void saveInvoiceToDb(SmartRestoDatabase db, BillInvoice inv) {
+        InvoiceEntity ie = new InvoiceEntity(inv.invoiceNo, inv.tableKey, inv.orderType, inv.customerName, inv.customerPhone, inv.subtotal, inv.discount, inv.taxGst, inv.grandTotal, inv.paymentMode, inv.paymentStatus, inv.timestampMs, inv.dateStr);
+        db.invoiceDao().insertInvoice(ie);
+
+        List<InvoiceItemEntity> invItems = new ArrayList<>();
+        for (OrderItem oi : inv.items) {
+            invItems.add(new InvoiceItemEntity(UUID.randomUUID().toString(), inv.invoiceNo, oi.itemId, oi.name, oi.quantity, oi.price));
+        }
+        db.invoiceDao().insertInvoiceItems(invItems);
     }
 
     public synchronized List<PosOrder> getAllOrders(Context context) {
@@ -426,8 +303,9 @@ public class OrderRepository {
             ));
         }
 
-        // Check if active order already exists for this table
         PosOrder existingOrder = getOrderForTable(context, tableKey);
+        SmartRestoDatabase db = SmartRestoDatabase.getInstance(context);
+
         if (existingOrder != null) {
             existingOrder.items = orderItems;
             existingOrder.updatedAtMs = System.currentTimeMillis();
@@ -435,7 +313,7 @@ public class OrderRepository {
             if ("READY".equalsIgnoreCase(existingOrder.status)) {
                 existingOrder.status = "NEW";
             }
-            saveToFile(context);
+            saveOrderToDb(db, existingOrder);
             notifyListeners();
             return existingOrder;
         }
@@ -445,7 +323,7 @@ public class OrderRepository {
         PosOrder newOrder = new PosOrder(orderId, kotNo, tableKey, orderType, orderItems);
         orders.add(0, newOrder);
 
-        saveToFile(context);
+        saveOrderToDb(db, newOrder);
         notifyListeners();
         return newOrder;
     }
@@ -456,10 +334,10 @@ public class OrderRepository {
             if (order.orderId.equals(orderId)) {
                 order.status = newStatus;
                 order.updatedAtMs = System.currentTimeMillis();
-                if ("COMPLETED".equalsIgnoreCase(newStatus)) {
-                    order.completedAtMs = System.currentTimeMillis();
-                }
-                saveToFile(context);
+                long completedAt = "COMPLETED".equalsIgnoreCase(newStatus) ? System.currentTimeMillis() : 0;
+                order.completedAtMs = completedAt;
+
+                SmartRestoDatabase.getInstance(context).orderDao().updateOrderStatus(orderId, newStatus, order.updatedAtMs, completedAt);
                 notifyListeners();
                 break;
             }
@@ -474,7 +352,7 @@ public class OrderRepository {
     public synchronized void addInvoice(Context context, BillInvoice invoice) {
         ensureLoaded(context);
         invoices.add(0, invoice);
-        saveToFile(context);
+        saveInvoiceToDb(SmartRestoDatabase.getInstance(context), invoice);
         notifyListeners();
     }
 }

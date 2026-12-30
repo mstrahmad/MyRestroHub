@@ -3,13 +3,11 @@ package com.smartresto.personal;
 import android.content.Context;
 import android.util.Log;
 
-import org.json.JSONArray;
-import org.json.JSONObject;
+import com.smartresto.personal.database.JsonToRoomMigrator;
+import com.smartresto.personal.database.SmartRestoDatabase;
+import com.smartresto.personal.database.entity.EventEntity;
+import com.smartresto.personal.database.entity.RoomEntity;
 
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -17,7 +15,6 @@ import java.util.UUID;
 public class RoomRepository {
 
     private static final String TAG = "RoomRepository";
-    private static final String FILE_NAME = "room_store.json";
 
     public interface OnRoomChangeListener {
         void onRoomsChanged();
@@ -114,82 +111,43 @@ public class RoomRepository {
 
     private synchronized void ensureLoaded(Context context) {
         if (isLoaded) return;
-        com.smartresto.personal.database.JsonToRoomMigrator.migrateIfNecessary(context);
+        JsonToRoomMigrator.migrateIfNecessary(context);
 
-        File file = new File(context.getFilesDir(), FILE_NAME);
-        if (!file.exists()) {
-            loadDefaults(context);
-            saveToFile(context);
-            isLoaded = true;
-            return;
+        SmartRestoDatabase db = SmartRestoDatabase.getInstance(context);
+
+        rooms.clear();
+        List<RoomEntity> roomEntities = db.roomTableDao().getAllRooms();
+        for (RoomEntity re : roomEntities) {
+            RoomItem ri = new RoomItem(re.id, re.roomNumber, re.floor, re.roomType, re.pricePerNight);
+            ri.gstPercentage = re.gstPercentage;
+            ri.status = re.status;
+            ri.guestName = re.guestName;
+            ri.guestPhone = re.guestPhone;
+            ri.checkInDateMs = re.checkInDateMs;
+            ri.stayDays = re.stayDays;
+            ri.advanceAmount = re.advanceAmount;
+            rooms.add(ri);
         }
 
-        try (FileInputStream fis = new FileInputStream(file)) {
-            byte[] buffer = new byte[(int) file.length()];
-            int read = fis.read(buffer);
-            if (read > 0) {
-                String jsonStr = new String(buffer, StandardCharsets.UTF_8);
-                JSONObject root = new JSONObject(jsonStr);
-
-                rooms.clear();
-                JSONArray array = root.optJSONArray("rooms");
-                if (array != null) {
-                    for (int i = 0; i < array.length(); i++) {
-                        JSONObject obj = array.getJSONObject(i);
-                        RoomItem item = new RoomItem(
-                                obj.optString("id", UUID.randomUUID().toString()),
-                                obj.optString("roomNumber", "Room 101"),
-                                obj.optString("floor", "Ground Floor"),
-                                obj.optString("roomType", "Deluxe AC"),
-                                obj.optDouble("pricePerNight", 1200.0)
-                        );
-                        item.gstPercentage = obj.optDouble("gstPercentage", 5.0);
-                        item.status = obj.optString("status", "AVAILABLE");
-                        item.guestName = obj.optString("guestName", "");
-                        item.guestPhone = obj.optString("guestPhone", "");
-                        item.checkInDateMs = obj.optLong("checkInDateMs", 0);
-                        item.stayDays = obj.optInt("stayDays", 1);
-                        item.advanceAmount = obj.optDouble("advanceAmount", 0.0);
-                        rooms.add(item);
-                    }
-                }
-
-                events.clear();
-                JSONArray evArray = root.optJSONArray("events");
-                if (evArray != null) {
-                    for (int i = 0; i < evArray.length(); i++) {
-                        JSONObject obj = evArray.getJSONObject(i);
-                        events.add(new EventItem(
-                                obj.optString("id", UUID.randomUUID().toString()),
-                                obj.optString("eventName", "Wedding"),
-                                obj.optString("customerName", "Guest"),
-                                obj.optString("customerPhone", ""),
-                                obj.optString("eventDate", "2026-10-15"),
-                                obj.optInt("guestCount", 100),
-                                obj.optDouble("totalAmount", 25000.0),
-                                obj.optDouble("advancePaid", 5000.0)
-                        ));
-                    }
-                }
-            }
-        } catch (Exception e) {
-            Log.e(TAG, "Error loading room_store.json, resetting to defaults", e);
-            loadDefaults(context);
-            saveToFile(context);
+        events.clear();
+        List<EventEntity> evEntities = db.roomTableDao().getAllEvents();
+        for (EventEntity ee : evEntities) {
+            events.add(new EventItem(ee.id, ee.eventName, ee.customerName, ee.customerPhone, ee.eventDate, ee.guestCount, ee.totalAmount, ee.advancePaid));
         }
 
         if (rooms.isEmpty()) {
             loadDefaults(context);
-            saveToFile(context);
         }
 
         isLoaded = true;
     }
 
     private void loadDefaults(Context context) {
+        SmartRestoDatabase db = SmartRestoDatabase.getInstance(context);
         rooms.clear();
         RoomItem r1 = new RoomItem("room_101", "Room 101", "Ground Floor", "Standard Deluxe", 1200.0);
         rooms.add(r1);
+        saveRoomToDb(db, r1);
 
         RoomItem r2 = new RoomItem("room_102", "Room 102", "Ground Floor", "Super Deluxe AC", 1800.0);
         r2.status = "OCCUPIED";
@@ -199,63 +157,24 @@ public class RoomRepository {
         r2.stayDays = 2;
         r2.advanceAmount = 1000.0;
         rooms.add(r2);
-
-        RoomItem r3 = new RoomItem("room_201", "Room 201", "1st Floor", "Executive Suite", 2500.0);
-        r3.status = "RESERVED";
-        r3.guestName = "Priya Sharma";
-        rooms.add(r3);
-
-        RoomItem r4 = new RoomItem("room_202", "Room 202", "1st Floor", "Deluxe AC", 1500.0);
-        r4.status = "CLEANING";
-        rooms.add(r4);
+        saveRoomToDb(db, r2);
 
         events.clear();
-        events.add(new EventItem("ev_1", "Wedding Reception", "Rohan Sharma", "9876543210", "2026-10-15", 150, 45000.0, 10000.0));
+        EventItem ev1 = new EventItem("ev_1", "Wedding Reception", "Rohan Sharma", "9876543210", "2026-10-15", 150, 45000.0, 10000.0);
+        events.add(ev1);
+        db.roomTableDao().insertEvent(new EventEntity(ev1.id, ev1.eventName, ev1.customerName, ev1.customerPhone, ev1.eventDate, ev1.guestCount, ev1.totalAmount, ev1.advancePaid));
     }
 
-    private synchronized void saveToFile(Context context) {
-        try {
-            JSONObject root = new JSONObject();
-            JSONArray array = new JSONArray();
-
-            for (RoomItem item : rooms) {
-                JSONObject obj = new JSONObject();
-                obj.put("id", item.id);
-                obj.put("roomNumber", item.roomNumber);
-                obj.put("floor", item.floor);
-                obj.put("roomType", item.roomType);
-                obj.put("pricePerNight", item.pricePerNight);
-                obj.put("gstPercentage", item.gstPercentage);
-                obj.put("status", item.status);
-                obj.put("guestName", item.guestName);
-                obj.put("guestPhone", item.guestPhone);
-                obj.put("checkInDateMs", item.checkInDateMs);
-                obj.put("stayDays", item.stayDays);
-                obj.put("advanceAmount", item.advanceAmount);
-                array.put(obj);
-            }
-            root.put("rooms", array);
-
-            JSONArray evArray = new JSONArray();
-            for (EventItem ev : events) {
-                JSONObject obj = new JSONObject();
-                obj.put("id", ev.id);
-                obj.put("eventName", ev.eventName);
-                obj.put("customerName", ev.customerName);
-                obj.put("customerPhone", ev.customerPhone);
-                obj.put("eventDate", ev.eventDate);
-                obj.put("guestCount", ev.guestCount);
-                obj.put("totalAmount", ev.totalAmount);
-                obj.put("advancePaid", ev.advancePaid);
-                evArray.put(obj);
-            }
-            root.put("events", evArray);
-
-            File file = new File(context.getFilesDir(), FILE_NAME);
-            AtomicFileUtil.writeString(file, root.toString());
-        } catch (Exception e) {
-            Log.e(TAG, "Error saving room_store.json", e);
-        }
+    private void saveRoomToDb(SmartRestoDatabase db, RoomItem room) {
+        RoomEntity re = new RoomEntity(room.id, room.roomNumber, room.floor, room.roomType, room.pricePerNight);
+        re.gstPercentage = room.gstPercentage;
+        re.status = room.status;
+        re.guestName = room.guestName;
+        re.guestPhone = room.guestPhone;
+        re.checkInDateMs = room.checkInDateMs;
+        re.stayDays = room.stayDays;
+        re.advanceAmount = room.advanceAmount;
+        db.roomTableDao().insertRoom(re);
     }
 
     public synchronized List<RoomItem> getRooms(Context context) {
@@ -281,7 +200,7 @@ public class RoomRepository {
             room.id = UUID.randomUUID().toString();
         }
         rooms.add(room);
-        saveToFile(context);
+        saveRoomToDb(SmartRestoDatabase.getInstance(context), room);
         notifyListeners();
     }
 
@@ -293,7 +212,7 @@ public class RoomRepository {
                 break;
             }
         }
-        saveToFile(context);
+        saveRoomToDb(SmartRestoDatabase.getInstance(context), updatedRoom);
         notifyListeners();
     }
 
@@ -301,7 +220,7 @@ public class RoomRepository {
         ensureLoaded(context);
         boolean removed = rooms.removeIf(r -> r.id.equals(roomId));
         if (removed) {
-            saveToFile(context);
+            SmartRestoDatabase.getInstance(context).roomTableDao().deleteRoomById(roomId);
             notifyListeners();
         }
         return removed;
@@ -317,7 +236,8 @@ public class RoomRepository {
                 room.stayDays = stayDays;
                 room.advanceAmount = advance;
                 room.checkInDateMs = System.currentTimeMillis();
-                saveToFile(context);
+
+                saveRoomToDb(SmartRestoDatabase.getInstance(context), room);
                 notifyListeners();
                 break;
             }
@@ -334,7 +254,8 @@ public class RoomRepository {
                 room.stayDays = 1;
                 room.advanceAmount = 0.0;
                 room.checkInDateMs = 0;
-                saveToFile(context);
+
+                saveRoomToDb(SmartRestoDatabase.getInstance(context), room);
                 notifyListeners();
                 break;
             }
@@ -346,7 +267,7 @@ public class RoomRepository {
         for (RoomItem room : rooms) {
             if (room.id.equals(roomId)) {
                 room.status = newStatus;
-                saveToFile(context);
+                saveRoomToDb(SmartRestoDatabase.getInstance(context), room);
                 notifyListeners();
                 break;
             }
@@ -364,7 +285,9 @@ public class RoomRepository {
             event.id = UUID.randomUUID().toString();
         }
         events.add(0, event);
-        saveToFile(context);
+
+        SmartRestoDatabase db = SmartRestoDatabase.getInstance(context);
+        db.roomTableDao().insertEvent(new EventEntity(event.id, event.eventName, event.customerName, event.customerPhone, event.eventDate, event.guestCount, event.totalAmount, event.advancePaid));
         notifyListeners();
     }
 }

@@ -3,19 +3,16 @@ package com.smartresto.personal;
 import android.content.Context;
 import android.util.Log;
 
-import org.json.JSONObject;
+import com.smartresto.personal.database.JsonToRoomMigrator;
+import com.smartresto.personal.database.SmartRestoDatabase;
+import com.smartresto.personal.database.entity.AppSettingsEntity;
 
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 
 public class SettingsRepository {
 
     private static final String TAG = "SettingsRepository";
-    private static final String FILE_NAME = "settings_store.json";
 
     public interface OnSettingsChangeListener {
         void onSettingsChanged();
@@ -88,83 +85,62 @@ public class SettingsRepository {
 
     private synchronized void ensureLoaded(Context context) {
         if (isLoaded) return;
-        com.smartresto.personal.database.JsonToRoomMigrator.migrateIfNecessary(context);
+        JsonToRoomMigrator.migrateIfNecessary(context);
 
-        File file = new File(context.getFilesDir(), FILE_NAME);
-        if (!file.exists()) {
-            saveToFile(context);
-            isLoaded = true;
-            return;
-        }
+        SmartRestoDatabase db = SmartRestoDatabase.getInstance(context);
 
-        try (FileInputStream fis = new FileInputStream(file)) {
-            byte[] buffer = new byte[(int) file.length()];
-            int read = fis.read(buffer);
-            if (read > 0) {
-                String jsonStr = new String(buffer, StandardCharsets.UTF_8);
-                JSONObject root = new JSONObject(jsonStr);
-
-                settings.shopName = root.optString("shopName", "Smart Resto");
-                settings.address = root.optString("address", "123 Main Street, Patna, Bihar");
-                settings.phone = root.optString("phone", "9876543210");
-                settings.upiId = root.optString("upiId", "smartresto@upi");
-                settings.tagline = root.optString("tagline", "Taste of Happiness");
-                settings.fssaiNo = root.optString("fssaiNo", "10020033004455");
-                settings.gstNo = root.optString("gstNo", "10AAAAA0000A1Z5");
-                settings.footerMessage = root.optString("footerMessage", "Thank you! Visit again!");
-                settings.email = root.optString("email", "info@smartresto.com");
-
-                settings.isStoreOpen = root.optBoolean("isStoreOpen", true);
-                settings.minOrderValue = root.optDouble("minOrderValue", 100.0);
-                settings.deliveryFee = root.optDouble("deliveryFee", 30.0);
-                settings.freeDeliveryAbove = root.optDouble("freeDeliveryAbove", 500.0);
-
-                settings.printerName = root.optString("printerName", "Thermal Printer (Default)");
-                settings.printerMac = root.optString("printerMac", "00:11:22:33:44:55");
-                settings.showGstinOnBill = root.optBoolean("showGstinOnBill", true);
-                settings.showFssaiOnBill = root.optBoolean("showFssaiOnBill", true);
-                settings.showQrOnBill = root.optBoolean("showQrOnBill", true);
-                settings.showFooterOnBill = root.optBoolean("showFooterOnBill", true);
-                settings.activePlanName = root.optString("activePlanName", "Resto Pro Plan");
-            }
-        } catch (Exception e) {
-            Log.e(TAG, "Error reading settings_store.json", e);
+        AppSettingsEntity se = db.settingsDao().getSettings();
+        if (se != null) {
+            settings.shopName = se.shopName;
+            settings.address = se.address;
+            settings.phone = se.phone;
+            settings.upiId = se.upiId;
+            settings.tagline = se.tagline;
+            settings.fssaiNo = se.fssaiNo;
+            settings.gstNo = se.gstNo;
+            settings.footerMessage = se.footerMessage;
+            settings.email = se.email;
+            settings.isStoreOpen = se.isStoreOpen;
+            settings.minOrderValue = se.minOrderValue;
+            settings.deliveryFee = se.deliveryFee;
+            settings.freeDeliveryAbove = se.freeDeliveryAbove;
+            settings.printerName = se.printerName;
+            settings.printerMac = se.printerMac;
+            settings.showGstinOnBill = se.showGstinOnBill;
+            settings.showFssaiOnBill = se.showFssaiOnBill;
+            settings.showQrOnBill = se.showQrOnBill;
+            settings.showFooterOnBill = se.showFooterOnBill;
+            settings.activePlanName = se.activePlanName;
+        } else {
+            saveSettingsToDb(db, settings);
         }
 
         isLoaded = true;
     }
 
-    private synchronized void saveToFile(Context context) {
-        try {
-            JSONObject root = new JSONObject();
-            root.put("shopName", settings.shopName);
-            root.put("address", settings.address);
-            root.put("phone", settings.phone);
-            root.put("upiId", settings.upiId);
-            root.put("tagline", settings.tagline);
-            root.put("fssaiNo", settings.fssaiNo);
-            root.put("gstNo", settings.gstNo);
-            root.put("footerMessage", settings.footerMessage);
-            root.put("email", settings.email);
-
-            root.put("isStoreOpen", settings.isStoreOpen);
-            root.put("minOrderValue", settings.minOrderValue);
-            root.put("deliveryFee", settings.deliveryFee);
-            root.put("freeDeliveryAbove", settings.freeDeliveryAbove);
-
-            root.put("printerName", settings.printerName);
-            root.put("printerMac", settings.printerMac);
-            root.put("showGstinOnBill", settings.showGstinOnBill);
-            root.put("showFssaiOnBill", settings.showFssaiOnBill);
-            root.put("showQrOnBill", settings.showQrOnBill);
-            root.put("showFooterOnBill", settings.showFooterOnBill);
-            root.put("activePlanName", settings.activePlanName);
-
-            File file = new File(context.getFilesDir(), FILE_NAME);
-            AtomicFileUtil.writeString(file, root.toString());
-        } catch (Exception e) {
-            Log.e(TAG, "Error saving settings_store.json", e);
-        }
+    private void saveSettingsToDb(SmartRestoDatabase db, AppSettings s) {
+        AppSettingsEntity se = new AppSettingsEntity();
+        se.shopName = s.shopName;
+        se.address = s.address;
+        se.phone = s.phone;
+        se.upiId = s.upiId;
+        se.tagline = s.tagline;
+        se.fssaiNo = s.fssaiNo;
+        se.gstNo = s.gstNo;
+        se.footerMessage = s.footerMessage;
+        se.email = s.email;
+        se.isStoreOpen = s.isStoreOpen;
+        se.minOrderValue = s.minOrderValue;
+        se.deliveryFee = s.deliveryFee;
+        se.freeDeliveryAbove = s.freeDeliveryAbove;
+        se.printerName = s.printerName;
+        se.printerMac = s.printerMac;
+        se.showGstinOnBill = s.showGstinOnBill;
+        se.showFssaiOnBill = s.showFssaiOnBill;
+        se.showQrOnBill = s.showQrOnBill;
+        se.showFooterOnBill = s.showFooterOnBill;
+        se.activePlanName = s.activePlanName;
+        db.settingsDao().insertSettings(se);
     }
 
     public synchronized AppSettings getSettings(Context context) {
@@ -175,7 +151,7 @@ public class SettingsRepository {
     public synchronized void updateSettings(Context context, AppSettings newSettings) {
         ensureLoaded(context);
         this.settings = newSettings;
-        saveToFile(context);
+        saveSettingsToDb(SmartRestoDatabase.getInstance(context), newSettings);
         notifyListeners();
     }
 }
