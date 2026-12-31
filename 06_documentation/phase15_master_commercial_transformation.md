@@ -24,6 +24,8 @@ The platform retains the 35 reconstructed activities, XML layouts, and local off
 |  Phase 16.1: Secure Multi-Tenant Cloud Backend & JPA RLS          [COMPLETED]     |
 |  Phase 16.1.1: Independent Cloud Security Audit                   [COMPLETED]     |
 |  Phase 16.1.2: PostgreSQL RLS & Isolation Integration Tests       [COMPLETED]     |
+|  Phase 16.2.0: Android to Cloud Integration API Contract Audit    [COMPLETED]     |
+|  Phase 16.2.1: Android POS Secure Auth & Device Pairing          [COMPLETED]     |
 +-----------------------------------------------------------------------------------+
 ```
 
@@ -49,14 +51,11 @@ The platform retains the 35 reconstructed activities, XML layouts, and local off
 5. **Phase 15.4 — Spring Boot 3 Cloud Backend & Sync Engine (Commit `042f6ea`)**:
    * Implemented `sync_queue` table and `CloudSyncWorker` for WorkManager background delta sync with `X-Idempotency-Key` headers.
 
-6. **Phase 16.0 — Read-Only Independent Source Audit (Commit `cf4d1be`)**:
-   * Audited all 4 platform projects, identified critical security findings, and set up baseline freeze.
-
-7. **Phase 16.1 — Secure Multi-Tenant Cloud Backend (Commit `f2e5525`)**:
+6. **Phase 16.1 — Secure Multi-Tenant Cloud Backend (Commit `f2e5525`)**:
    * Implemented `JwtTokenProvider`, `TenantInterceptor`, database-backed `IdempotencyFilter`, and Spring Data JPA Entities.
 
-8. **Phase 16.1.1 — Independent Cloud Security Audit**:
-   * Conducted read-only security audit of JwtTokenProvider, TenantInterceptor, and RLS policies.
+7. **Phase 16.1.2 — PostgreSQL RLS Integration Tests (Commit `91661b9`)**:
+   * Created `PostgresRlsIntegrationTest.java` (Tenant Alpha vs Tenant Beta data isolation) and `ConnectionPoolSafetyTest.java`.
 
-9. **Phase 16.1.2 — PostgreSQL RLS & Multi-Tenant Isolation Integration Tests (Current)**:
-   * Created `PostgresRlsIntegrationTest.java` (Tenant Alpha vs Tenant Beta data isolation), `ConnectionPoolSafetyTest.java` (connection pool context cleanup), and `IdempotencyPersistenceTest.java` (database-backed idempotency caching).
+8. **Phase 16.2.1 — Android POS Secure Auth & Device Pairing (Current)**:
+   * Implemented `SecureStorageManager.java` (encrypted token storage), `HttpClient.java` (HTTPS client with `Authorization: Bearer <token>` and `X-Tenant-ID` headers), `SessionManager.java` (session lifecycle & device pairing), and `MainActivity.java` login integration.

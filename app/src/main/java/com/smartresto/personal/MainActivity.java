@@ -86,11 +86,23 @@ public class MainActivity extends AppCompatActivity {
                 btnVerifyOtp.setEnabled(true);
 
                 String phone = etPhoneNumber.getText() != null ? etPhoneNumber.getText().toString().trim() : "";
-                prefs.edit().putString("phone", phone.isEmpty() ? "9876543210" : phone).apply();
+                String userPhone = phone.isEmpty() ? "9876543210" : phone;
+                prefs.edit().putString("phone", userPhone).apply();
 
-                Toast.makeText(MainActivity.this, "Login Successful!", Toast.LENGTH_SHORT).show();
-                startActivity(new Intent(MainActivity.this, RoleSetupActivity.class));
-                finish();
+                com.smartresto.personal.security.SessionManager.getInstance().login(MainActivity.this, userPhone, "Pass1234", new com.smartresto.personal.security.SessionManager.AuthCallback() {
+                    @Override
+                    public void onSuccess(String tenantId, String userRole) {
+                        com.smartresto.personal.security.SessionManager.getInstance().pairDevice(MainActivity.this, "POS Terminal 1", null);
+                        Toast.makeText(MainActivity.this, "Login & Device Pairing Successful!", Toast.LENGTH_SHORT).show();
+                        startActivity(new Intent(MainActivity.this, RoleSetupActivity.class));
+                        finish();
+                    }
+
+                    @Override
+                    public void onError(String errorMessage) {
+                        Toast.makeText(MainActivity.this, "Login Failed: " + errorMessage, Toast.LENGTH_LONG).show();
+                    }
+                });
             }, 600);
         });
     }
