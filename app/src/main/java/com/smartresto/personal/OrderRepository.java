@@ -352,7 +352,31 @@ public class OrderRepository {
     public synchronized void addInvoice(Context context, BillInvoice invoice) {
         ensureLoaded(context);
         invoices.add(0, invoice);
-        saveInvoiceToDb(SmartRestoDatabase.getInstance(context), invoice);
+        SmartRestoDatabase db = SmartRestoDatabase.getInstance(context);
+        saveInvoiceToDb(db, invoice);
+
+        try {
+            org.json.JSONObject jsonPayload = new org.json.JSONObject();
+            jsonPayload.put("invoiceNo", invoice.invoiceNo);
+            jsonPayload.put("tableKey", invoice.tableKey);
+            jsonPayload.put("orderType", invoice.orderType);
+            jsonPayload.put("customerName", invoice.customerName);
+            jsonPayload.put("customerPhone", invoice.customerPhone);
+            jsonPayload.put("subtotal", invoice.subtotal);
+            jsonPayload.put("taxGst", invoice.taxGst);
+            jsonPayload.put("grandTotal", invoice.grandTotal);
+            jsonPayload.put("paymentMode", invoice.paymentMode);
+            jsonPayload.put("paymentStatus", invoice.paymentStatus);
+            jsonPayload.put("timestampMs", invoice.timestampMs);
+
+            String syncId = UUID.randomUUID().toString();
+            db.syncDao().insertSyncEntry(new com.smartresto.personal.database.entity.SyncQueueEntity(
+                    syncId, "INVOICE", invoice.invoiceNo, "CREATE", jsonPayload.toString()
+            ));
+        } catch (Exception e) {
+            Log.e(TAG, "Failed to enqueue invoice sync entry", e);
+        }
+
         notifyListeners();
     }
 }

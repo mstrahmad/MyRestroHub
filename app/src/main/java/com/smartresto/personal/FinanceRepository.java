@@ -319,6 +319,22 @@ public class FinanceRepository {
         SmartRestoDatabase db = SmartRestoDatabase.getInstance(context);
         db.financeDao().insertExpense(new ExpenseEntity(expense.id, expense.dateStr, expense.category, expense.amount, expense.paymentMode, expense.note));
 
+        try {
+            org.json.JSONObject payload = new org.json.JSONObject();
+            payload.put("id", expense.id);
+            payload.put("dateStr", expense.dateStr);
+            payload.put("category", expense.category);
+            payload.put("amount", expense.amount);
+            payload.put("paymentMode", expense.paymentMode);
+            payload.put("note", expense.note);
+
+            db.syncDao().insertSyncEntry(new com.smartresto.personal.database.entity.SyncQueueEntity(
+                    UUID.randomUUID().toString(), "EXPENSE", expense.id, "CREATE", payload.toString()
+            ));
+        } catch (Exception e) {
+            Log.e(TAG, "Error enqueuing expense sync entry", e);
+        }
+
         addCashbookEntry(context, "CASH_OUT", expense.amount, expense.paymentMode, "Expense", expense.category + ": " + expense.note);
         notifyListeners();
     }
