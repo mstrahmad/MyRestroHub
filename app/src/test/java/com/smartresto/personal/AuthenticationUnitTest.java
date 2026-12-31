@@ -43,4 +43,11 @@ public class AuthenticationUnitTest {
         assertEquals(200, resp.statusCode);
         assertEquals("{\"status\":\"SUCCESS\"}", resp.rawBody);
     }
+
+    @Test
+    public void testHttpExceptionStatusCode() {
+        HttpClient.HttpException ex = new HttpClient.HttpException(401, "Unauthorized");
+        assertEquals(401, ex.statusCode);
+        assertEquals("Unauthorized", ex.getMessage());
+    }
 }
