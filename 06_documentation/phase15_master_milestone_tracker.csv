@@ -6,4 +6,6 @@
 "15.3","Local LAN Gateway & Multi-Device Sync","Local Network (Mini PC)","COMPLETED","d55b0c9","PASS","mDNS NSD discovery, LanOrderPacket, LanSyncEngine, POS/KDS LAN triggers"
 "15.4","Spring Boot Cloud Backend & Sync Engine","Cloud Platform (PostgreSQL)","COMPLETED","042f6ea","PASS","Spring Boot 3 REST APIs, multi-tenant RLS, WorkManager sync queue"
 "15.5","Super Admin Web Portal & SaaS Licensing","Web Admin (React)","COMPLETED","Pending","PASS","Tenant onboarding, subscription engine, 14-day offline grace period"
-"15.6","Complete Platform Integration & Sign-Off","Full 3-Tier Platform","COMPLETED","Pending","PASS","Disaster recovery, security audit, production release sign-off"
+"15.6","Complete Platform Integration & Sign-Off","Full 3-Tier Platform","COMPLETED","cf4d1be","PASS","Disaster recovery, security audit, production release sign-off"
+"16.0","Read-Only Source Audit & Baseline Freeze","Audit & Testing","COMPLETED","cf4d1be","PASS","4 Read-only audit reports, security gap matrix, production assessment"
+"16.1","Secure Multi-Tenant Cloud Backend & JPA RLS","Cloud Backend (Spring Boot)","COMPLETED","Pending","PASS","JwtTokenProvider, TenantInterceptor header check, DB idempotency, JPA entities"

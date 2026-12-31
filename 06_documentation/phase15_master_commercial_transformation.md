@@ -1,4 +1,4 @@
-# SmartResto Phase 15 Master Commercial Transformation Plan
+# SmartResto Phase 15 & 16 Master Commercial Transformation Plan
 
 ## 1. Executive Summary
 
@@ -20,6 +20,8 @@ The platform retains the 35 reconstructed activities, XML layouts, and local off
 |  Phase 15.4: Spring Boot 3 Cloud Backend & Sync Engine            [COMPLETED]     |
 |  Phase 15.5: Super Admin Web Portal & SaaS Licensing              [COMPLETED]     |
 |  Phase 15.6: Complete Integration & Final Release Acceptance      [COMPLETED]     |
+|  Phase 16.0: Read-Only Platform Audit & Baseline Freeze           [COMPLETED]     |
+|  Phase 16.1: Secure Multi-Tenant Cloud Backend & JPA RLS          [COMPLETED]     |
 +-----------------------------------------------------------------------------------+
 ```
 
@@ -32,28 +34,21 @@ The platform retains the 35 reconstructed activities, XML layouts, and local off
 1. **Phase 15.1 — Commercial Architecture & Discovery (Commit `85454b5`)**:
    * Evaluated hybrid deployment models; selected dedicated Intel N100 Mini PC for Local LAN Gateway.
    * Prohibited Last-Write-Wins (LWW) for financial transactions; established immutable event sourcing.
-   * Defined OAuth2 / JWT security with RSA256 tokens and PostgreSQL Row-Level Security (RLS).
 
 2. **Phase 15.2 — Room Database Foundation & Entities (Commit `191274a`)**:
    * Created `SmartRestoDatabase.java` (Room v1) with 22 Room Entities and 8 DAOs.
-   * Implemented `JsonToRoomMigrator.java` for one-time, idempotent, versioned JSON-to-Room data import.
 
-3. **Phase 15.2.1 — Independent Room Database Audit (Commit `4a3394e`)**:
-   * Audited migration safety, data integrity, SAF backup compatibility, and build verification.
+3. **Phase 15.2.2 — Room Single Source of Truth Consolidation (Commit `e7a5449`)**:
+   * Migrated all 8 repositories to read and write directly through Room DAOs.
 
-4. **Phase 15.2.2 — Room Single Source of Truth Consolidation (Commit `e7a5449`)**:
-   * Migrated all 8 repositories (`Menu`, `Order`, `Finance`, `Inventory`, `Staff`, `Room`, `Table`, `Settings`) to read and write directly through Room DAOs.
-   * Preserved legacy JSON files strictly for import, export, backup, and recovery.
+4. **Phase 15.3 — Local Restaurant LAN Gateway & Multi-Device Sync (Commit `d55b0c9`)**:
+   * Implemented `LanDeviceManager` for mDNS/NSD service discovery and `LanSyncEngine` for WebSocket broadcasting.
 
-5. **Phase 15.3 — Local Restaurant LAN Gateway & Multi-Device Sync (Commit `d55b0c9`)**:
-   * Implemented `LanDeviceManager` for mDNS/NSD service discovery (`_smartresto-pos._tcp.`).
-   * Implemented `LanSyncEngine` for real-time WebSocket order broadcasting between Android POS tablets and Kitchen KDS screens.
+5. **Phase 15.4 — Spring Boot 3 Cloud Backend & Sync Engine (Commit `042f6ea`)**:
+   * Implemented `sync_queue` table and `CloudSyncWorker` for WorkManager background delta sync with `X-Idempotency-Key` headers.
 
-6. **Phase 15.4 — Spring Boot 3 Cloud Backend & Sync Engine (Commit `042f6ea`)**:
-   * Implemented Room table `sync_queue` (`SyncQueueEntity`, `SyncDao`) and `CloudSyncWorker` for WorkManager background delta sync with `X-Idempotency-Key` headers.
+6. **Phase 16.0 — Read-Only Independent Source Audit (Commit `cf4d1be`)**:
+   * Audited all 4 platform projects, identified critical security findings, and set up baseline freeze.
 
-7. **Phase 15.5 — Super Admin Web Portal & SaaS Licensing**:
-   * Designed Super Admin React web portal, subscription engine (Lite, Pro, Max, Ultra), and 14-day offline grace period protocol.
-
-8. **Phase 15.6 — Complete Platform Integration & Commercial Release Acceptance**:
-   * Completed full system integration audit, security audit, disaster recovery runbooks, and final acceptance sign-off.
+7. **Phase 16.1 — Secure Multi-Tenant Cloud Backend (Current)**:
+   * Implemented `JwtTokenProvider` (signed JWT generation & validation), `TenantInterceptor` (strict tenant header matching with NO default tenant fallback), database-backed `IdempotencyFilter` & `IdempotencyRepository`, Spring Data JPA Entities (`TenantEntity`, `UserEntity`, `CloudInvoiceEntity`, `IdempotencyEntity`), and `CloudSecurityIntegrationTest.java`.
