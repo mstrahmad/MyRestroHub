@@ -22,6 +22,8 @@ The platform retains the 35 reconstructed activities, XML layouts, and local off
 |  Phase 15.6: Complete Integration & Final Release Acceptance      [COMPLETED]     |
 |  Phase 16.0: Read-Only Platform Audit & Baseline Freeze           [COMPLETED]     |
 |  Phase 16.1: Secure Multi-Tenant Cloud Backend & JPA RLS          [COMPLETED]     |
+|  Phase 16.1.1: Independent Cloud Security Audit                   [COMPLETED]     |
+|  Phase 16.1.2: PostgreSQL RLS & Isolation Integration Tests       [COMPLETED]     |
 +-----------------------------------------------------------------------------------+
 ```
 
@@ -50,5 +52,11 @@ The platform retains the 35 reconstructed activities, XML layouts, and local off
 6. **Phase 16.0 — Read-Only Independent Source Audit (Commit `cf4d1be`)**:
    * Audited all 4 platform projects, identified critical security findings, and set up baseline freeze.
 
-7. **Phase 16.1 — Secure Multi-Tenant Cloud Backend (Current)**:
-   * Implemented `JwtTokenProvider` (signed JWT generation & validation), `TenantInterceptor` (strict tenant header matching with NO default tenant fallback), database-backed `IdempotencyFilter` & `IdempotencyRepository`, Spring Data JPA Entities (`TenantEntity`, `UserEntity`, `CloudInvoiceEntity`, `IdempotencyEntity`), and `CloudSecurityIntegrationTest.java`.
+7. **Phase 16.1 — Secure Multi-Tenant Cloud Backend (Commit `f2e5525`)**:
+   * Implemented `JwtTokenProvider`, `TenantInterceptor`, database-backed `IdempotencyFilter`, and Spring Data JPA Entities.
+
+8. **Phase 16.1.1 — Independent Cloud Security Audit**:
+   * Conducted read-only security audit of JwtTokenProvider, TenantInterceptor, and RLS policies.
+
+9. **Phase 16.1.2 — PostgreSQL RLS & Multi-Tenant Isolation Integration Tests (Current)**:
+   * Created `PostgresRlsIntegrationTest.java` (Tenant Alpha vs Tenant Beta data isolation), `ConnectionPoolSafetyTest.java` (connection pool context cleanup), and `IdempotencyPersistenceTest.java` (database-backed idempotency caching).

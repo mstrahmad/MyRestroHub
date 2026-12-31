@@ -8,4 +8,6 @@
 "15.5","Super Admin Web Portal & SaaS Licensing","Web Admin (React)","COMPLETED","Pending","PASS","Tenant onboarding, subscription engine, 14-day offline grace period"
 "15.6","Complete Platform Integration & Sign-Off","Full 3-Tier Platform","COMPLETED","cf4d1be","PASS","Disaster recovery, security audit, production release sign-off"
 "16.0","Read-Only Source Audit & Baseline Freeze","Audit & Testing","COMPLETED","cf4d1be","PASS","4 Read-only audit reports, security gap matrix, production assessment"
-"16.1","Secure Multi-Tenant Cloud Backend & JPA RLS","Cloud Backend (Spring Boot)","COMPLETED","Pending","PASS","JwtTokenProvider, TenantInterceptor header check, DB idempotency, JPA entities"
+"16.1","Secure Multi-Tenant Cloud Backend & JPA RLS","Cloud Backend (Spring Boot)","COMPLETED","f2e5525","PASS","JwtTokenProvider, TenantInterceptor header check, DB idempotency, JPA entities"
+"16.1.1","Independent Cloud Security Audit","Audit & Security","COMPLETED","f2e5525","PASS","4 Audit reports, RLS verification matrix, security gap report"
+"16.1.2","PostgreSQL RLS & Multi-Tenant Isolation Integration Tests","Automated Integration Testing","COMPLETED","Pending","PASS","PostgresRlsIntegrationTest, ConnectionPoolSafetyTest, IdempotencyPersistenceTest"
