@@ -253,7 +253,24 @@ public class InventoryRepository {
                 }
             }
         }
-        saveMaterialToDb(SmartRestoDatabase.getInstance(context), item);
+        SmartRestoDatabase db = SmartRestoDatabase.getInstance(context);
+        saveMaterialToDb(db, item);
+
+        try {
+            org.json.JSONObject payload = new org.json.JSONObject();
+            payload.put("id", item.id);
+            payload.put("name", item.name);
+            payload.put("category", item.category);
+            payload.put("quantity", item.quantity);
+            payload.put("unit", item.unit);
+
+            db.syncDao().insertSyncEntry(new com.smartresto.personal.database.entity.SyncQueueEntity(
+                    UUID.randomUUID().toString(), "RAW_MATERIAL", item.id, "CREATE", payload.toString()
+            ));
+        } catch (Exception e) {
+            Log.e(TAG, "Error enqueuing raw material sync entry", e);
+        }
+
         notifyListeners();
     }
 
@@ -298,6 +315,22 @@ public class InventoryRepository {
             }
         }
         db.inventoryDao().insertPurchaseItems(pItemEntities);
+
+        try {
+            org.json.JSONObject payload = new org.json.JSONObject();
+            payload.put("purchaseId", record.purchaseId);
+            payload.put("supplierName", record.supplierName);
+            payload.put("billNo", record.billNo);
+            payload.put("grandTotal", record.grandTotal);
+            payload.put("paidAmount", record.paidAmount);
+            payload.put("dueAmount", record.dueAmount);
+
+            db.syncDao().insertSyncEntry(new com.smartresto.personal.database.entity.SyncQueueEntity(
+                    UUID.randomUUID().toString(), "PURCHASE", record.purchaseId, "CREATE", payload.toString()
+            ));
+        } catch (Exception e) {
+            Log.e(TAG, "Error enqueuing purchase sync entry", e);
+        }
 
         if (record.dueAmount > 0) {
             List<FinanceRepository.LedgerParty> suppliers = FinanceRepository.getInstance().getParties(context, "SUPPLIER");

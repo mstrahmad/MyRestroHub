@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -76,6 +77,29 @@ public class DeltaSyncController {
                 idempotencyRepository.save(iEntity);
             } catch (Exception ignored) {}
         }
+
+        return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/delta")
+    public ResponseEntity<Map<String, Object>> getDeltaUpdates(
+            @RequestParam(value = "sinceTimestampMs", defaultValue = "0") long sinceTimestampMs) {
+
+        String tenantId = TenantInterceptor.getCurrentTenant();
+        if (tenantId == null) {
+            Map<String, Object> err = new HashMap<>();
+            err.put("status", "ERROR");
+            err.put("message", "Missing required tenant context");
+            return ResponseEntity.badRequest().body(err);
+        }
+
+        List<CloudInvoiceEntity> invoices = cloudInvoiceRepository.findByTenantId(tenantId);
+        Map<String, Object> response = new HashMap<>();
+        response.put("status", "SUCCESS");
+        response.put("tenantId", tenantId);
+        response.put("sinceTimestampMs", sinceTimestampMs);
+        response.put("invoiceCount", invoices.size());
+        response.put("invoices", invoices);
 
         return ResponseEntity.ok(response);
     }

@@ -198,7 +198,24 @@ public class MenuRepository {
         entity.showOnline = item.showOnline;
         entity.specialTag = item.specialTag;
 
-        SmartRestoDatabase.getInstance(context).menuDao().insertItem(entity);
+        SmartRestoDatabase db = SmartRestoDatabase.getInstance(context);
+        db.menuDao().insertItem(entity);
+
+        try {
+            org.json.JSONObject payload = new org.json.JSONObject();
+            payload.put("id", item.id);
+            payload.put("name", item.name);
+            payload.put("category", item.category);
+            payload.put("price", item.price);
+            payload.put("inStock", item.inStock);
+
+            db.syncDao().insertSyncEntry(new com.smartresto.personal.database.entity.SyncQueueEntity(
+                    UUID.randomUUID().toString(), "MENU_ITEM", item.id, "CREATE", payload.toString()
+            ));
+        } catch (Exception e) {
+            Log.e(TAG, "Error enqueuing menu item sync entry", e);
+        }
+
         notifyListeners();
     }
 
